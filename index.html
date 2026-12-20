@@ -169,14 +169,24 @@
       window.__toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
     }
 
-    document.getElementById("loginBtn").addEventListener("click", () => {
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("loginBtn");
       const name = document.getElementById("loginName").value.trim();
       const phone = document.getElementById("loginPhone").value.trim();
       if (!name) return showToast("اكتب اسمك أولاً.");
-      const res = LoyaltyCore.registerCustomer(name, phone);
-      session = { key: res.key, name: res.record.name, phone: res.record.phone };
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
-      renderAll();
+      btn.disabled = true;
+      try {
+        const res = await LoyaltyCore.registerCustomer(name, phone);
+        session = { key: res.key, name: res.record.name, phone: res.record.phone };
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        renderAll();
+        showToast(`أهلاً ${res.record.name}`);
+      } catch (err) {
+        console.error(err);
+        showToast("فشل الدخول: " + (err.message || "تحقق من إعدادات قاعدة البيانات"));
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     document.getElementById("logoutBtn").addEventListener("click", () => {
@@ -212,14 +222,23 @@
 
     document.getElementById("clearCartBtn").addEventListener("click", () => { cart = []; renderCart(); });
 
-    document.getElementById("submitOrderBtn").addEventListener("click", () => {
+    document.getElementById("submitOrderBtn").addEventListener("click", async () => {
       if (!session || cart.length === 0) return;
-      const order = LoyaltyCore.createOrder(session.key, cart);
-      if (!order) return;
-      lastReceiptCode = order.code;
-      cart = [];
-      renderAll();
-      showToast(`تم إصدار الوصل برقم ${order.code}`);
+      const btn = document.getElementById("submitOrderBtn");
+      btn.disabled = true;
+      try {
+        const order = await LoyaltyCore.createOrder(session.key, cart);
+        if (!order) return;
+        lastReceiptCode = order.code;
+        cart = [];
+        renderAll();
+        showToast(`تم إصدار الوصل برقم ${order.code}`);
+      } catch (err) {
+        console.error(err);
+        showToast("تعذر إرسال الطلب: " + (err.message || "حاول مرة أخرى"));
+      } finally {
+        btn.disabled = false;
+      }
     });
 
     function renderMenu() {
@@ -307,10 +326,22 @@
       renderReceipt();
     }
 
-    window.addEventListener("storage", e => {
-      if (e.key === "shawarma_loyalty_shared_v1") renderAll();
-    });
-    renderAll();
+    (async () => {
+      try {
+        if (LoyaltyCore.syncFromCloud) await LoyaltyCore.syncFromCloud();
+      } catch (e) {
+        console.warn(e);
+      }
+      renderAll();
+      setInterval(async () => {
+        try {
+          if (LoyaltyCore.syncFromCloud) {
+            await LoyaltyCore.syncFromCloud();
+            renderAll();
+          }
+        } catch {}
+      }, 5000);
+    })();
   </script>
 </body>
 </html>
