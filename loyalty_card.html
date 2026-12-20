@@ -1,0 +1,1052 @@
+html_v2 = '''<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام بطاقة الولاء والطلبات — مطعم الشاورما والوجبات الغربية</title>
+  <style>
+    :root {
+      --primary: #d9534f;
+      --primary-dark: #b52b27;
+      --accent: #f0ad4e;
+      --bg: #f7f4ef;
+      --card: #ffffff;
+      --text: #222222;
+      --muted: #666666;
+      --success: #2e7d32;
+      --border: #e5dfd5;
+      --dark: #2b211e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 12px 80px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, #2b211e, #4e342e);
+      color: #fff;
+      padding: 18px 20px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    header h1 { font-size: 1.35rem; margin-bottom: 2px; }
+    header p { color: #e6d6c3; font-size: 0.9rem; }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(217, 83, 79, 0.28);
+    }
+
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+    }
+
+    .panel.active { display: block; }
+
+    /* Login Card */
+    .login-box {
+      max-width: 440px;
+      margin: 12px auto;
+      background: #faf7f2;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      text-align: center;
+    }
+
+    .login-box h2 { margin-bottom: 6px; font-size: 1.25rem; }
+    .login-box p { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
+
+    .field {
+      text-align: right;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    /* Loyalty Header Bar */
+    .loyalty-box {
+      background: linear-gradient(135deg, #d9534f, #a93226);
+      color: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .loyalty-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stamps-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .stamp {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 2px dashed rgba(255, 255, 255, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .stamp.filled {
+      border-style: solid;
+      border-color: #ffe082;
+      background: #fff;
+      color: var(--primary-dark);
+    }
+
+    .stamp .icon { font-size: 1.35rem; line-height: 1.1; }
+
+    .reward-ready {
+      background: #fff8e1;
+      color: #795548;
+      border: 1px solid #ffe082;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-weight: 700;
+      text-align: center;
+      display: none;
+      font-size: 0.9rem;
+    }
+
+    .reward-ready.show { display: block; }
+
+    /* Menu */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .filter-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #faf7f2;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .filter-btn.active {
+      background: var(--dark);
+      color: #fff;
+      border-color: var(--dark);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .menu-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fffdf9;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .menu-cat {
+      font-size: 0.76rem;
+      color: var(--primary-dark);
+      background: #fdecea;
+      padding: 2px 9px;
+      border-radius: 999px;
+      align-self: flex-start;
+      font-weight: 700;
+    }
+
+    .menu-item h3 { font-size: 0.98rem; }
+
+    .menu-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .menu-price { font-weight: 800; color: var(--success); font-size: 0.92rem; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--accent); color: var(--dark); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 11px; font-size: 0.84rem; border-radius: 8px; }
+
+    /* Cart Bar */
+    .cart-box {
+      margin-top: 18px;
+      background: #faf7f2;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .cart-box h3 { font-size: 1rem; margin-bottom: 8px; }
+
+    .cart-list {
+      list-style: none;
+      margin-bottom: 10px;
+    }
+
+    .cart-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.9rem;
+    }
+
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+
+    /* Receipt Modal */
+    .receipt-box {
+      margin-top: 16px;
+      background: #fff;
+      border: 2px dashed var(--dark);
+      border-radius: 14px;
+      padding: 18px;
+      display: none;
+    }
+
+    .receipt-box.show { display: block; }
+
+    .receipt-header {
+      text-align: center;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .order-num-big {
+      font-size: 1.9rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      letter-spacing: 2px;
+      margin: 6px 0;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      margin-bottom: 5px;
+    }
+
+    .receipt-items {
+      list-style: none;
+      margin: 10px 0;
+      padding: 8px 0;
+      border-top: 1px dashed var(--border);
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .receipt-items li {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      padding: 3px 0;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-confirmed { background: #d4edda; color: #155724; }
+
+    /* Cashier */
+    .search-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .search-bar input {
+      flex: 1;
+      min-width: 180px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+    }
+
+    .order-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fffdf9;
+    }
+
+    .order-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    /* Site QR Tab */
+    .qr-card {
+      text-align: center;
+      max-width: 480px;
+      margin: 0 auto;
+      background: #faf7f2;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .qr-img-wrap {
+      width: 220px;
+      height: 220px;
+      margin: 14px auto;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-img-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    .url-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .url-row input {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--dark);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      font-size: 0.9rem;
+      max-width: 92vw;
+      text-align: center;
+      z-index: 999;
+      transition: transform 0.25s ease;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .small-muted { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>بطاقة الولاء والطلبات — مطعم الشاورما والغربي</h1>
+        <p>كل <strong>5 وجبات مؤكدة</strong> بتاخد وجبة مجانية على طلبك</p>
+      </div>
+      <div class="badge" id="headerBadge">غير مسجل دخول</div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="customer">واجهة الزبون</button>
+      <button class="tab-btn" data-tab="cashier">واجهة الكاشير</button>
+      <button class="tab-btn" data-tab="siteqr">QR الموقع للموبايل</button>
+    </div>
+
+    <!-- CUSTOMER TAB -->
+    <section id="customer" class="panel active">
+      <!-- Login View -->
+      <div id="loginView" class="login-box">
+        <h2>أهلاً وسهلاً فيك!</h2>
+        <p>سجّل اسمك (ورقم تلفونك إذا حابب) مشان نحفظلك طلباتك ونجمعلك الأختام تلقائياً.</p>
+        <div class="field">
+          <label for="loginName">شو بتحب تسمي حالك؟</label>
+          <input type="text" id="loginName" placeholder="مثال: أحمد" />
+        </div>
+        <div class="field">
+          <label for="loginPhone">رقم الموبايل (اختياري)</label>
+          <input type="tel" id="loginPhone" placeholder="مثال: 09XXXXXXXX" />
+        </div>
+        <button class="btn btn-primary" style="width: 100%;" id="loginBtn">دخول إلى المنيو وبطاقة الولاء</button>
+      </div>
+
+      <!-- Logged-in View -->
+      <div id="customerApp" style="display: none;">
+        <div class="loyalty-box">
+          <div class="loyalty-top">
+            <div>
+              <h2 id="welcomeName">أهلاً يا زبوننا</h2>
+              <p id="remainingText">باقي لك 5 طلبات لتاخد وجبة مجانية</p>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <div class="badge" id="stampCounter">0 / 5 طلبات</div>
+              <button class="btn btn-outline btn-sm" id="logoutBtn">تغيير الاسم</button>
+            </div>
+          </div>
+          <div class="stamps-grid" id="stampsGrid"></div>
+          <div class="reward-ready" id="rewardBanner">
+            مبروك! وصلت لـ 5/5 طلبات مؤكدة — وجبتك الجاية مجانية. وري الكاشير لاستبدالها.
+          </div>
+        </div>
+
+        <!-- Menu -->
+        <div class="filter-row">
+          <button class="filter-btn active" data-filter="all">الكل (15)</button>
+          <button class="filter-btn" data-filter="شاورما">شاورما</button>
+          <button class="filter-btn" data-filter="غربي">وجبات غربية</button>
+          <button class="filter-btn" data-filter="مقبلات ومشروبات">مقبلات ومشروبات</button>
+        </div>
+        <div class="menu-grid" id="menuGrid"></div>
+
+        <!-- Cart -->
+        <div class="cart-box">
+          <h3>سلة طلبك</h3>
+          <ul class="cart-list" id="cartList">
+            <li class="small-muted">السلة فاضية حالياً — أضف وجبات من المنيو فوق.</li>
+          </ul>
+          <div class="cart-total">
+            <span>الإجمالي:</span>
+            <span id="cartTotal">0 ل.س</span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-success" id="submitOrderBtn" disabled>تأكيد وإصدار الوصل</button>
+            <button class="btn btn-outline" id="clearCartBtn">إفراغ السلة</button>
+          </div>
+        </div>
+
+        <!-- Receipt -->
+        <div class="receipt-box" id="receiptBox">
+          <div class="receipt-header">
+            <h3>وصل طلب — مطعم الشاورما والغربي</h3>
+            <div class="small-muted">أعطي رقم الطلب للكاشير لتثبيته وزيادة نقاطك</div>
+            <div class="order-num-big" id="receiptOrderNum">SHW-0000</div>
+            <span class="status-pill status-pending" id="receiptStatus">بانتظار تأكيد الكاشير</span>
+          </div>
+          <div class="receipt-row"><span>الاسم:</span><strong id="receiptName">-</strong></div>
+          <div class="receipt-row"><span>رقم الموبايل:</span><strong id="receiptPhone">غير مسجل</strong></div>
+          <div class="receipt-row"><span>الوقت:</span><span id="receiptTime">-</span></div>
+          <ul class="receipt-items" id="receiptItems"></ul>
+          <div class="receipt-row"><strong>الإجمالي:</strong><strong id="receiptTotal">0 ل.س</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CASHIER TAB -->
+    <section id="cashier" class="panel">
+      <h2 style="margin-bottom: 6px;">تأكيد طلبات الزبائن</h2>
+      <p class="small-muted" style="margin-bottom: 12px;">
+        أدخل رقم الطلب الظاهر على وصل الزبون لتثبيت الطلب بالمطعم وزيادة رصيد نقاطه (+1).
+      </p>
+
+      <div class="search-bar">
+        <input type="text" id="cashierOrderInput" placeholder="أدخل رقم الطلب (مثال: SHW-1042)" />
+        <button class="btn btn-primary" id="confirmByCodeBtn">تثبيت الطلب وزيادة النقطة</button>
+      </div>
+
+      <h3 style="margin: 14px 0 8px; font-size: 1rem;">الطلبات المسجلة حالياً</h3>
+      <div id="cashierOrdersList"></div>
+    </section>
+
+    <!-- SITE QR TAB -->
+    <section id="siteqr" class="panel">
+      <div class="qr-card">
+        <h2>QR الخاص بفتح الموقع على الموبايل</h2>
+        <p class="small-muted" style="margin-top: 6px;">
+          امسح الكود بكاميرا موبايلك ليفتحلك صفحة تسجيل الدخول مباشرة.
+        </p>
+
+        <div class="url-row">
+          <input type="text" id="siteUrlInput" placeholder="https://..." />
+          <button class="btn btn-primary btn-sm" id="updateQrBtn">توليد QR</button>
+        </div>
+
+        <div class="qr-img-wrap" id="siteQrWrap">
+          <span class="small-muted">جاري تجهيز الكود...</span>
+        </div>
+
+        <p class="small-muted" id="siteQrHint">
+          ملاحظة مهمة للتجربة: إذا فتحت الملف من جهازك مباشرة (<code>file://</code>)، الموبايل ما بيقدر يوصل للملف.
+          شغّل <strong>Live Server</strong> في VS Code أو ارفعه مجاناً على <strong>Netlify / GitHub Pages</strong>، بعدين الصق الرابط هون ليطلعلك QR شغال للموبايل.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const TARGET_STAMPS = 5;
+    const STORAGE_KEY = "shawarma_loyalty_v2";
+
+    const MENU_ITEMS = [
+      { id: 1, name: "سندويش شاورما دجاج عربي", category: "شاورما", price: 25000 },
+      { id: 2, name: "وجبة شاورما دجاج سوبر", category: "شاورما", price: 45000 },
+      { id: 3, name: "سندويش شاورما لحمة", category: "شاورما", price: 35000 },
+      { id: 4, name: "وجبة شاورما عربي دبل", category: "شاورما", price: 60000 },
+      { id: 5, name: "سندويش شاورما صمون بالجبنة", category: "شاورما", price: 32000 },
+      { id: 6, name: "سندويش كريسبي دجاج", category: "غربي", price: 38000 },
+      { id: 7, name: "وجبة كريسبي 5 قطع", category: "غربي", price: 58000 },
+      { id: 8, name: "سندويش زنجر حار", category: "غربي", price: 40000 },
+      { id: 9, name: "برغر لحم كلاسيك", category: "غربي", price: 42000 },
+      { id: 10, name: "تشيز برغر دبل", category: "غربي", price: 55000 },
+      { id: 11, name: "سندويش فاهيتا دجاج", category: "غربي", price: 44000 },
+      { id: 12, name: "سندويش فرانسيسكو", category: "غربي", price: 42000 },
+      { id: 13, name: "صحن بطاطا مقلية بالجبنة", category: "مقبلات ومشروبات", price: 22000 },
+      { id: 14, name: "أصابع موزاريلا (6 قطع)", category: "مقبلات ومشروبات", price: 28000 },
+      { id: 15, name: "مشروب غازي / عيران", category: "مقبلات ومشروبات", price: 10000 }
+    ];
+
+    const DEFAULT_STATE = {
+      currentCustomer: null, // { name, phone, key }
+      customers: {}, // key -> { name, phone, stamps, rewardsRedeemed }
+      orders: [], // { code, customerKey, customerName, customerPhone, items, total, time, status }
+      lastReceiptCode: null
+    };
+
+    let state = loadState();
+    let cart = []; // { id, qty }
+    let activeFilter = "all";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : { ...DEFAULT_STATE };
+      } catch {
+        return { ...DEFAULT_STATE };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function fmtPrice(num) {
+      return Number(num).toLocaleString("en-US") + " ل.س";
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+    }
+
+    function makeCustomerKey(name, phone) {
+      return (phone ? phone.trim() : name.trim().toLowerCase()).replace(/\s+/g, "_");
+    }
+
+    function getCurrentCustomerRecord() {
+      if (!state.currentCustomer) return null;
+      return state.customers[state.currentCustomer.key] || null;
+    }
+
+    function generateOrderCode() {
+      const num = Math.floor(1000 + Math.random() * 9000);
+      return `SHW-${num}`;
+    }
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "siteqr") initSiteQr();
+        if (btn.dataset.tab === "cashier") renderCashier();
+      });
+    });
+
+    // Login
+    document.getElementById("loginBtn").addEventListener("click", () => {
+      const name = document.getElementById("loginName").value.trim();
+      const phone = document.getElementById("loginPhone").value.trim();
+      if (!name) {
+        showToast("اكتب اسمك أولاً مشان نفتحلك بطاقتك.");
+        return;
+      }
+      const key = makeCustomerKey(name, phone);
+      if (!state.customers[key]) {
+        state.customers[key] = { name, phone, stamps: 0, rewardsRedeemed: 0 };
+      } else {
+        state.customers[key].name = name;
+        if (phone) state.customers[key].phone = phone;
+      }
+      state.currentCustomer = { key, name, phone: state.customers[key].phone };
+      saveState();
+      renderAll();
+      showToast(`أهلاً يا ${name}!`);
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      state.currentCustomer = null;
+      state.lastReceiptCode = null;
+      cart = [];
+      saveState();
+      renderAll();
+    });
+
+    // Filters
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        renderMenu();
+      });
+    });
+
+    function addToCart(id) {
+      const existing = cart.find(i => i.id === id);
+      if (existing) existing.qty += 1;
+      else cart.push({ id, qty: 1 });
+      renderCart();
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+      renderCart();
+    }
+
+    document.getElementById("clearCartBtn").addEventListener("click", () => {
+      cart = [];
+      renderCart();
+    });
+
+    // Submit Order
+    document.getElementById("submitOrderBtn").addEventListener("click", () => {
+      const cust = getCurrentCustomerRecord();
+      if (!cust || cart.length === 0) return;
+
+      const items = cart.map(c => {
+        const m = MENU_ITEMS.find(x => x.id === c.id);
+        return { name: m.name, qty: c.qty, price: m.price, subtotal: m.price * c.qty };
+      });
+      const total = items.reduce((s, i) => s + i.subtotal, 0);
+      const code = generateOrderCode();
+      const time = new Date().toLocaleTimeString("ar-SY", { hour: "2-digit", minute: "2-digit" });
+
+      state.orders.unshift({
+        code,
+        customerKey: state.currentCustomer.key,
+        customerName: cust.name,
+        customerPhone: cust.phone || "",
+        items,
+        total,
+        time,
+        status: "pending"
+      });
+
+      state.lastReceiptCode = code;
+      cart = [];
+      saveState();
+      renderAll();
+      showToast(`تم إصدار الوصل برقم ${code} — أعطه للكاشير لتأكيده.`);
+    });
+
+    // Cashier Confirm
+    function confirmOrderByCode(rawCode) {
+      const code = rawCode.trim().toUpperCase();
+      if (!code) {
+        showToast("أدخل رقم الطلب أولاً.");
+        return;
+      }
+      const order = state.orders.find(o => o.code.toUpperCase() === code);
+      if (!order) {
+        showToast("رقم الطلب غير موجود! تأكد من الرقم وحاول مرة ثانية.");
+        return;
+      }
+      if (order.status === "confirmed") {
+        showToast(`الطلب ${order.code} مؤكد مسبقاً.`);
+        return;
+      }
+      order.status = "confirmed";
+      const cust = state.customers[order.customerKey];
+      if (cust) {
+        if (cust.stamps < TARGET_STAMPS) {
+          cust.stamps += 1;
+        }
+      }
+      saveState();
+      document.getElementById("cashierOrderInput").value = "";
+      renderAll();
+      showToast(`تم تثبيت الطلب ${order.code} وزيادة نقطة للزبون ${order.customerName}!`);
+    }
+
+    function redeemCustomerReward(customerKey) {
+      const cust = state.customers[customerKey];
+      if (!cust || cust.stamps < TARGET_STAMPS) return;
+      cust.stamps = 0;
+      cust.rewardsRedeemed += 1;
+      saveState();
+      renderAll();
+      showToast(`تم تسليم الوجبة المجانية للزبون ${cust.name} وتصفير الأختام.`);
+    }
+
+    document.getElementById("confirmByCodeBtn").addEventListener("click", () => {
+      confirmOrderByCode(document.getElementById("cashierOrderInput").value);
+    });
+
+    // Render Menu
+    function renderMenu() {
+      const grid = document.getElementById("menuGrid");
+      const items = activeFilter === "all"
+        ? MENU_ITEMS
+        : MENU_ITEMS.filter(i => i.category === activeFilter);
+
+      grid.innerHTML = items.map(item => `
+        <div class="menu-item">
+          <span class="menu-cat">${item.category}</span>
+          <h3>${item.name}</h3>
+          <div class="menu-footer">
+            <span class="menu-price">${fmtPrice(item.price)}</span>
+            <button class="btn btn-primary btn-sm" onclick="addToCart(${item.id})">+ إضافة</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Render Cart
+    function renderCart() {
+      const list = document.getElementById("cartList");
+      const totalEl = document.getElementById("cartTotal");
+      const submitBtn = document.getElementById("submitOrderBtn");
+
+      if (cart.length === 0) {
+        list.innerHTML = `<li class="small-muted">السلة فاضية حالياً — أضف وجبات من المنيو فوق.</li>`;
+        totalEl.textContent = "0 ل.س";
+        submitBtn.disabled = true;
+        return;
+      }
+
+      let total = 0;
+      list.innerHTML = cart.map(c => {
+        const m = MENU_ITEMS.find(x => x.id === c.id);
+        const sub = m.price * c.qty;
+        total += sub;
+        return `
+          <li>
+            <span>${m.name}</span>
+            <span class="qty-controls">
+              <button class="qty-btn" onclick="changeQty(${m.id}, -1)">-</button>
+              <strong>${c.qty}</strong>
+              <button class="qty-btn" onclick="changeQty(${m.id}, 1)">+</button>
+              <span style="margin-right:8px; color:var(--success); font-weight:700;">${fmtPrice(sub)}</span>
+            </span>
+          </li>
+        `;
+      }).join("");
+
+      totalEl.textContent = fmtPrice(total);
+      submitBtn.disabled = false;
+    }
+
+    // Render Receipt
+    function renderReceipt() {
+      const box = document.getElementById("receiptBox");
+      if (!state.lastReceiptCode) {
+        box.classList.remove("show");
+        return;
+      }
+      const order = state.orders.find(o => o.code === state.lastReceiptCode);
+      if (!order) {
+        box.classList.remove("show");
+        return;
+      }
+      box.classList.add("show");
+      document.getElementById("receiptOrderNum").textContent = order.code;
+      document.getElementById("receiptName").textContent = order.customerName;
+      document.getElementById("receiptPhone").textContent = order.customerPhone || "غير مسجل";
+      document.getElementById("receiptTime").textContent = order.time;
+      document.getElementById("receiptTotal").textContent = fmtPrice(order.total);
+      document.getElementById("receiptItems").innerHTML = order.items
+        .map(i => `<li><span>${i.name} × ${i.qty}</span><span>${fmtPrice(i.subtotal)}</span></li>`)
+        .join("");
+
+      const statusEl = document.getElementById("receiptStatus");
+      if (order.status === "confirmed") {
+        statusEl.textContent = "تم تثبيت الطلب وإضافة النقطة ✓";
+        statusEl.className = "status-pill status-confirmed";
+      } else {
+        statusEl.textContent = "بانتظار تأكيد الكاشير";
+        statusEl.className = "status-pill status-pending";
+      }
+    }
+
+    // Render Cashier
+    function renderCashier() {
+      const container = document.getElementById("cashierOrdersList");
+      if (state.orders.length === 0) {
+        container.innerHTML = `<p class="small-muted">ما في طلبات مسجلة بعد.</p>`;
+        return;
+      }
+
+      container.innerHTML = state.orders.map(o => {
+        const cust = state.customers[o.customerKey];
+        const stampsText = cust ? `${cust.stamps}/${TARGET_STAMPS}` : "0/5";
+        const canRedeem = cust && cust.stamps >= TARGET_STAMPS;
+        return `
+          <div class="order-card">
+            <div class="order-card-top">
+              <div>
+                <strong style="font-size:1.05rem;">${o.code}</strong>
+                <span class="small-muted"> — ${o.customerName} ${o.customerPhone ? "(" + o.customerPhone + ")" : ""}</span>
+              </div>
+              <span class="status-pill ${o.status === "confirmed" ? "status-confirmed" : "status-pending"}">
+                ${o.status === "confirmed" ? "مؤكد ✓" : "بانتظار التأكيد"}
+              </span>
+            </div>
+            <div class="small-muted" style="margin-bottom:6px;">
+              الوقت: ${o.time} | الإجمالي: <strong>${fmtPrice(o.total)}</strong> | رصيد الزبون: <strong>${stampsText}</strong>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              ${o.status === "pending"
+                ? `<button class="btn btn-primary btn-sm" onclick="confirmOrderByCode('${o.code}')">تثبيت الطلب (+1 نقطة)</button>`
+                : ""}
+              ${canRedeem
+                ? `<button class="btn btn-success btn-sm" onclick="redeemCustomerReward('${o.customerKey}')">استبدال الوجبة المجانية</button>`
+                : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Site QR
+    function renderSiteQr(url) {
+      const wrap = document.getElementById("siteQrWrap");
+      const cleanUrl = (url || "").trim();
+      if (!cleanUrl) {
+        wrap.innerHTML = `<span class="small-muted">أدخل رابط الموقع أولاً</span>`;
+        return;
+      }
+      const qrSrc = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(cleanUrl);
+      wrap.innerHTML = `<img src="${qrSrc}" alt="QR Code للموقع" />`;
+    }
+
+    function initSiteQr() {
+      const input = document.getElementById("siteUrlInput");
+      if (!input.value) {
+        input.value = window.location.href;
+      }
+      renderSiteQr(input.value);
+    }
+
+    document.getElementById("updateQrBtn").addEventListener("click", () => {
+      renderSiteQr(document.getElementById("siteUrlInput").value);
+    });
+
+    function renderAll() {
+      const cust = getCurrentCustomerRecord();
+      const loginView = document.getElementById("loginView");
+      const appView = document.getElementById("customerApp");
+      const headerBadge = document.getElementById("headerBadge");
+
+      if (!cust) {
+        loginView.style.display = "block";
+        appView.style.display = "none";
+        headerBadge.textContent = "غير مسجل دخول";
+      } else {
+        loginView.style.display = "none";
+        appView.style.display = "block";
+        headerBadge.textContent = `الزبون: ${cust.name}`;
+        document.getElementById("welcomeName").textContent = `أهلاً يا ${cust.name}`;
+
+        const remaining = TARGET_STAMPS - cust.stamps;
+        document.getElementById("stampCounter").textContent = `${cust.stamps} / ${TARGET_STAMPS} طلبات`;
+        document.getElementById("remainingText").textContent =
+          remaining > 0
+            ? `عندك ${cust.stamps} طلبات — باقي لك ${remaining} طلبات لتاخد وجبة مجانية`
+            : "مبروك! وصلت لـ 5/5 طلبات ووجبتك المجانية جاهزة";
+
+        const grid = document.getElementById("stampsGrid");
+        grid.innerHTML = "";
+        for (let i = 1; i <= TARGET_STAMPS; i++) {
+          const filled = i <= cust.stamps;
+          const div = document.createElement("div");
+          div.className = "stamp" + (filled ? " filled" : "");
+          div.innerHTML = `<span class="icon">${filled ? "✓" : i}</span><span>${filled ? "مؤكد" : "طلب"}</span>`;
+          grid.appendChild(div);
+        }
+        document.getElementById("rewardBanner").classList.toggle("show", cust.stamps >= TARGET_STAMPS);
+      }
+
+      renderMenu();
+      renderCart();
+      renderReceipt();
+      renderCashier();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
+'''
+
+with open("loyalty_card-v2.html", "w", encoding="utf-8") as f:
+    f.write(html_v2)
+
+print("Saved loyalty_card-v2.html, size:", len(html_v2))
