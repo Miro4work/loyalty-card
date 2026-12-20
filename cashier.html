@@ -11,6 +11,8 @@
     .container { max-width: 960px; margin: 0 auto; }
     header { background: var(--primary); color: #fff; padding: 18px 20px; border-radius: 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+    .lock-box { max-width: 400px; margin: 24px auto; text-align: center; }
+    .lock-box input { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 1rem; margin: 12px 0; }
     .search-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
     .search-bar input { flex: 1; min-width: 180px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 1rem; }
     .btn { border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700; cursor: pointer; font-size: 0.92rem; }
@@ -34,36 +36,58 @@
     <header>
       <div>
         <h1>واجهة الكاشير — إدارة الطلبات والأختام</h1>
-        <p style="color:#e6d6c3;font-size:0.9rem;">صفحة مستقلة لتثبيت أرقام الطلبات واستبدال الوجبات المجانية</p>
+        <p style="color:#e6d6c3;font-size:0.9rem;">مخصصة للكاشير فقط</p>
       </div>
-      <a href="./index.html" style="color:#ffe082;font-weight:700;text-decoration:none;">فتح واجهة الزبون ←</a>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <button class="btn btn-outline btn-sm" id="lockBtn" style="display:none;">قفل الجلسة</button>
+        <a href="./index.html" style="color:#ffe082;font-weight:700;text-decoration:none;">واجهة الزبون ←</a>
+      </div>
     </header>
 
-    <section class="card">
-      <h2>تثبيت طلب برقم الوصل</h2>
-      <div class="search-bar">
-        <input type="text" id="orderCodeInput" placeholder="أدخل رقم الطلب (مثال: SHW-1042)" />
-        <button class="btn btn-primary" id="confirmBtn">تثبيت الطلب (+1 نقطة)</button>
-      </div>
-      <h3 style="margin:14px 0 8px;">الطلبات المسجلة</h3>
-      <div id="ordersList"></div>
+    <section class="card lock-box" id="lockScreen">
+      <h2>دخول الكاشير</h2>
+      <p class="small-muted">أدخل رمز الكاشير لفتح لوحة الموافقة على الطلبات.</p>
+      <input type="password" id="pinInput" placeholder="رمز الكاشير" autocomplete="current-password" />
+      <button class="btn btn-primary" style="width:100%;" id="unlockBtn">فتح الواجهة</button>
+      <p class="small-muted" style="margin-top:10px;">تنبيه: هذا القفل للتجربة فقط وليس أماناً كاملاً لصفحة ثابتة.</p>
     </section>
 
-    <section class="card">
-      <h2>مزامنة يدوية للتجربة بين الأجهزة (JSON)</h2>
-      <p class="small-muted">إذا اختبرت على جهازين مختلفين بدون قاعدة بيانات، انسخ JSON من جهاز والصقه بالثاني واضغط استيراد.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-        <button class="btn btn-outline btn-sm" id="exportBtn">تصدير البيانات</button>
-        <button class="btn btn-success btn-sm" id="importBtn">استيراد البيانات</button>
-      </div>
-      <textarea id="syncBox" placeholder="يظهر هنا JSON البيانات..."></textarea>
-    </section>
+    <div id="cashierApp" style="display:none;">
+      <section class="card">
+        <h2>تثبيت طلب برقم الوصل</h2>
+        <div class="search-bar">
+          <input type="text" id="orderCodeInput" placeholder="أدخل رقم الطلب (مثال: SHW-1042)" />
+          <button class="btn btn-primary" id="confirmBtn">تثبيت الطلب (+1 نقطة)</button>
+        </div>
+        <h3 style="margin:14px 0 8px;">الطلبات المسجلة</h3>
+        <div id="ordersList"></div>
+      </section>
+
+      <section class="card">
+        <h2>مزامنة يدوية للتجربة بين الأجهزة (JSON)</h2>
+        <p class="small-muted">إذا اختبرت على جهازين مختلفين بدون قاعدة بيانات، انسخ JSON من جهاز والصقه بالثاني واضغط استيراد.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+          <button class="btn btn-outline btn-sm" id="exportBtn">تصدير البيانات</button>
+          <button class="btn btn-success btn-sm" id="importBtn">استيراد البيانات</button>
+        </div>
+        <textarea id="syncBox" placeholder="يظهر هنا JSON البيانات..."></textarea>
+      </section>
+    </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
   <script src="./shared-core.js"></script>
   <script>
+    // غيّر هذا الـ hash إلى SHA-256 لرمزك الخاص (أو استخدم أداة/كونسول المتصفح لتوليده)
+    const CASHIER_AUTH_KEY = "shawarma_cashier_auth_v1";
+    const EXPECTED_PIN_HASH = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4"; // افتراضي للتجربة: 1234
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
@@ -71,6 +95,32 @@
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
     }
+
+    function setUnlocked(unlocked) {
+      document.getElementById("lockScreen").style.display = unlocked ? "none" : "block";
+      document.getElementById("cashierApp").style.display = unlocked ? "block" : "none";
+      document.getElementById("lockBtn").style.display = unlocked ? "inline-flex" : "none";
+      if (unlocked) renderOrders();
+    }
+
+    document.getElementById("unlockBtn").addEventListener("click", async () => {
+      const pin = document.getElementById("pinInput").value;
+      if (!pin) return showToast("أدخل الرمز أولاً.");
+      const hash = await sha256Hex(pin);
+      if (hash === EXPECTED_PIN_HASH) {
+        sessionStorage.setItem(CASHIER_AUTH_KEY, "1");
+        document.getElementById("pinInput").value = "";
+        setUnlocked(true);
+        showToast("تم فتح واجهة الكاشير.");
+      } else {
+        showToast("الرمز غير صحيح.");
+      }
+    });
+
+    document.getElementById("lockBtn").addEventListener("click", () => {
+      sessionStorage.removeItem(CASHIER_AUTH_KEY);
+      setUnlocked(false);
+    });
 
     function handleConfirm(code) {
       const res = LoyaltyCore.confirmOrder(code);
@@ -134,9 +184,12 @@
     }
 
     window.addEventListener("storage", e => {
-      if (e.key === "shawarma_loyalty_shared_v1") renderOrders();
+      if (e.key === "shawarma_loyalty_shared_v1" && sessionStorage.getItem(CASHIER_AUTH_KEY) === "1") {
+        renderOrders();
+      }
     });
-    renderOrders();
+
+    setUnlocked(sessionStorage.getItem(CASHIER_AUTH_KEY) === "1");
   </script>
 </body>
 </html>
