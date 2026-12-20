@@ -26,7 +26,6 @@
     .pending { background: #fff3cd; color: #856404; }
     .confirmed { background: #d4edda; color: #155724; }
     .small-muted { color: var(--muted); font-size: 0.86rem; }
-    textarea { width: 100%; min-height: 110px; border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-family: monospace; font-size: 0.85rem; margin-top: 8px; }
     .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(100px); background: #222; color: #fff; padding: 11px 18px; border-radius: 12px; z-index: 999; transition: transform 0.25s ease; }
     .toast.show { transform: translateX(-50%) translateY(0); }
   </style>
@@ -39,6 +38,7 @@
         <p style="color:#e6d6c3;font-size:0.9rem;">مخصصة للكاشير فقط</p>
       </div>
       <div style="display:flex;gap:10px;align-items:center;">
+        <button class="btn btn-outline btn-sm" id="refreshBtn" style="display:none;">تحديث الآن</button>
         <button class="btn btn-outline btn-sm" id="lockBtn" style="display:none;">قفل الجلسة</button>
         <a href="./index.html" style="color:#ffe082;font-weight:700;text-decoration:none;">واجهة الزبون ←</a>
       </div>
@@ -49,7 +49,6 @@
       <p class="small-muted">أدخل رمز الكاشير لفتح لوحة الموافقة على الطلبات.</p>
       <input type="password" id="pinInput" placeholder="رمز الكاشير" autocomplete="current-password" />
       <button class="btn btn-primary" style="width:100%;" id="unlockBtn">فتح الواجهة</button>
-      <p class="small-muted" style="margin-top:10px;">تنبيه: هذا القفل للتجربة فقط وليس أماناً كاملاً لصفحة ثابتة.</p>
     </section>
 
     <div id="cashierApp" style="display:none;">
@@ -62,16 +61,6 @@
         <h3 style="margin:14px 0 8px;">الطلبات المسجلة</h3>
         <div id="ordersList"></div>
       </section>
-
-      <section class="card">
-        <h2>مزامنة يدوية للتجربة بين الأجهزة (JSON)</h2>
-        <p class="small-muted">إذا اختبرت على جهازين مختلفين بدون قاعدة بيانات، انسخ JSON من جهاز والصقه بالثاني واضغط استيراد.</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-          <button class="btn btn-outline btn-sm" id="exportBtn">تصدير البيانات</button>
-          <button class="btn btn-success btn-sm" id="importBtn">استيراد البيانات</button>
-        </div>
-        <textarea id="syncBox" placeholder="يظهر هنا JSON البيانات..."></textarea>
-      </section>
     </div>
   </div>
 
@@ -79,9 +68,12 @@
 
   <script src="./shared-core.js"></script>
   <script>
-    // غيّر هذا الـ hash إلى SHA-256 لرمزك الخاص (أو استخدم أداة/كونسول المتصفح لتوليده)
     const CASHIER_AUTH_KEY = "shawarma_cashier_auth_v1";
-    const EXPECTED_PIN_HASH = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4"; // افتراضي للتجربة: 1234
+    const EXPECTED_PIN_HASH = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4"; // 1234
+
+    let unsubscribeRealtime = null;
+    let pollTimer = null;
+    let lastKnownOrderCodes = new Set();
 
     async function sha256Hex(text) {
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
@@ -96,11 +88,46 @@
       window.__toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
     }
 
+    async function startLiveSync(notifyOnNew = false) {
+      if (unsubscribeRealtime) unsubscribeRealtime();
+      clearInterval(pollTimer);
+
+      const prevState = LoyaltyCore.loadState();
+      if (notifyOnNew && prevState.orders.length) {
+        lastKnownOrderCodes = new Set(prevState.orders.map(o => o.code));
+      }
+
+      await LoyaltyCore.syncFromCloud();
+      const currentState = LoyaltyCore.loadState();
+      if (notifyOnNew) {
+        const newlyArrived = currentState.orders.filter(o => !lastKnownOrderCodes.has(o.code));
+        if (newlyArrived.length) showToast(`وصل طلب جديد: ${newlyArrived[0].code}`);
+      }
+      lastKnownOrderCodes = new Set(currentState.orders.map(o => o.code));
+      renderOrders();
+
+      unsubscribeRealtime = LoyaltyCore.subscribeOrdersRealtime(async () => {
+        await startLiveSync(true);
+      });
+
+      pollTimer = setInterval(async () => {
+        if (sessionStorage.getItem(CASHIER_AUTH_KEY) === "1") {
+          await startLiveSync(true);
+        }
+      }, 2500);
+    }
+
     function setUnlocked(unlocked) {
       document.getElementById("lockScreen").style.display = unlocked ? "none" : "block";
       document.getElementById("cashierApp").style.display = unlocked ? "block" : "none";
       document.getElementById("lockBtn").style.display = unlocked ? "inline-flex" : "none";
-      if (unlocked) renderOrders();
+      document.getElementById("refreshBtn").style.display = unlocked ? "inline-flex" : "none";
+      if (unlocked) {
+        startLiveSync(false);
+      } else {
+        if (unsubscribeRealtime) unsubscribeRealtime();
+        clearInterval(pollTimer);
+      }
     }
 
     document.getElementById("unlockBtn").addEventListener("click", async () => {
@@ -122,38 +149,28 @@
       setUnlocked(false);
     });
 
-    function handleConfirm(code) {
-      const res = LoyaltyCore.confirmOrder(code);
+    document.getElementById("refreshBtn").addEventListener("click", async () => {
+      await startLiveSync(false);
+      showToast("تم التحديث.");
+    });
+
+    async function handleConfirm(code) {
+      const res = await LoyaltyCore.confirmOrder(code);
       showToast(res.message);
       if (res.ok) {
         document.getElementById("orderCodeInput").value = "";
-        renderOrders();
+        await startLiveSync(false);
       }
     }
 
-    function handleRedeem(customerKey) {
-      const res = LoyaltyCore.redeemReward(customerKey);
+    async function handleRedeem(customerKey) {
+      const res = await LoyaltyCore.redeemReward(customerKey);
       showToast(res.message);
-      if (res.ok) renderOrders();
+      if (res.ok) await startLiveSync(false);
     }
 
     document.getElementById("confirmBtn").addEventListener("click", () => {
       handleConfirm(document.getElementById("orderCodeInput").value);
-    });
-
-    document.getElementById("exportBtn").addEventListener("click", () => {
-      document.getElementById("syncBox").value = LoyaltyCore.exportStateJSON();
-      showToast("تم تصدير البيانات.");
-    });
-
-    document.getElementById("importBtn").addEventListener("click", () => {
-      try {
-        LoyaltyCore.importStateJSON(document.getElementById("syncBox").value);
-        renderOrders();
-        showToast("تم استيراد البيانات وتحديث الطلبات.");
-      } catch {
-        showToast("صيغة JSON غير صحيحة.");
-      }
     });
 
     function renderOrders() {
@@ -165,14 +182,21 @@
       }
       wrap.innerHTML = state.orders.map(o => {
         const cust = state.customers[o.customerKey];
-        const stamps = cust ? `${cust.stamps}/${LoyaltyCore.TARGET_STAMPS}` : "0/5";
+        const stamps = cust ? `${cust.stamps}/${LoyaltyCore.TARGET_STAMPS}` : `0/${LoyaltyCore.TARGET_STAMPS}`;
         const canRedeem = cust && cust.stamps >= LoyaltyCore.TARGET_STAMPS;
+        const itemsHtml = Array.isArray(o.items) && o.items.length
+          ? `<ul style="margin:8px 0 10px;padding-right:18px;font-size:0.9rem;">` +
+            o.items.map(i => `<li><strong>${i.name}</strong> × ${i.qty} <span class="small-muted">(${LoyaltyCore.fmtPrice(i.subtotal)})</span></li>`).join("") +
+            `</ul>`
+          : `<div class="small-muted" style="margin-bottom:8px;">لا توجد تفاصيل أصناف مسجلة.</div>`;
+
         return `
           <div class="order-card">
             <div class="order-top">
               <div><strong>${o.code}</strong> <span class="small-muted">— ${o.customerName} ${o.customerPhone ? "(" + o.customerPhone + ")" : ""}</span></div>
               <span class="pill ${o.status === "confirmed" ? "confirmed" : "pending"}">${o.status === "confirmed" ? "مؤكد ✓" : "بانتظار التأكيد"}</span>
             </div>
+            ${itemsHtml}
             <div class="small-muted" style="margin-bottom:8px;">الوقت: ${o.time} | الإجمالي: <strong>${LoyaltyCore.fmtPrice(o.total)}</strong> | رصيد الزبون: <strong>${stamps}</strong></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               ${o.status === "pending" ? `<button class="btn btn-primary btn-sm" onclick="handleConfirm('${o.code}')">تثبيت الطلب (+1)</button>` : ""}
@@ -182,12 +206,6 @@
         `;
       }).join("");
     }
-
-    window.addEventListener("storage", e => {
-      if (e.key === "shawarma_loyalty_shared_v1" && sessionStorage.getItem(CASHIER_AUTH_KEY) === "1") {
-        renderOrders();
-      }
-    });
 
     setUnlocked(sessionStorage.getItem(CASHIER_AUTH_KEY) === "1");
   </script>

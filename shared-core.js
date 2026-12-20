@@ -2,7 +2,6 @@
   const TARGET_STAMPS = 5;
   const STORAGE_KEY = "shawarma_loyalty_shared_v1";
 
-  // ضع بيانات مشروعك من Supabase هنا
   const SUPABASE_URL = "https://qsjdqdbgqfugglpvquhb.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_151OX5kpiiR5Zbz_HZ_jUA_wcrvSz44";
 
@@ -30,7 +29,6 @@
   function isCloudEnabled() {
     return (
       SUPABASE_URL.startsWith("https://") &&
-      !SUPABASE_URL.includes("YOUR_PROJECT_REF") &&
       SUPABASE_ANON_KEY &&
       !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY")
     );
@@ -230,13 +228,13 @@
         });
       }
       await syncFromCloud();
-      return { ok: true, order: { ...order, status: "confirmed" }, customer: cust };
+      return { ok: true, message: `تم تثبيت الطلب ${order.code} ✓`, order: { ...order, status: "confirmed" }, customer: cust };
     }
 
     order.status = "confirmed";
     if (cust) cust.stamps = nextStamps;
     saveLocalState(state);
-    return { ok: true, order, customer: cust };
+    return { ok: true, message: `تم تثبيت الطلب ${order.code} ✓`, order, customer: cust };
   }
 
   async function redeemReward(customerKey) {
@@ -258,13 +256,65 @@
         })
       });
       await syncFromCloud();
-      return { ok: true, customer: { ...cust, stamps: 0, rewardsRedeemed: nextRewards } };
+      return { ok: true, message: "تم استبدال الوجبة المجانية ✓", customer: { ...cust, stamps: 0, rewardsRedeemed: nextRewards } };
     }
 
     cust.stamps = 0;
     cust.rewardsRedeemed = nextRewards;
     saveLocalState(state);
-    return { ok: true, customer: cust };
+    return { ok: true, message: "تم استبدال الوجبة المجانية ✓", customer: cust };
+  }
+
+  function subscribeOrdersRealtime(onChange) {
+    if (!isCloudEnabled() || typeof WebSocket === "undefined") return () => {};
+    const wsUrl = SUPABASE_URL.replace(/^https:\/\//, "wss://") +
+      `/realtime/v1/websocket?apikey=${encodeURIComponent(SUPABASE_ANON_KEY)}&vsn=1.0.0`;
+
+    let ws;
+    let hbTimer;
+    let reconnectTimer;
+    let closed = false;
+
+    const connect = () => {
+      if (closed) return;
+      ws = new WebSocket(wsUrl);
+
+      ws.onopen = () => {
+        ws.send(JSON.stringify({
+          topic: "realtime:public:orders",
+          event: "phx_join",
+          payload: { config: { broadcast: { self: false }, presence: { key: "" } } },
+          ref: "1"
+        }));
+        hbTimer = setInterval(() => {
+          if (ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ topic: "phoenix", event: "heartbeat", payload: {}, ref: "hb" }));
+          }
+        }, 25000);
+      };
+
+      ws.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg.event === "postgres_changes" || msg.event === "INSERT" || msg.event === "UPDATE") {
+            onChange(msg);
+          }
+        } catch {}
+      };
+
+      ws.onclose = () => {
+        clearInterval(hbTimer);
+        if (!closed) reconnectTimer = setTimeout(connect, 2000);
+      };
+    };
+
+    connect();
+    return () => {
+      closed = true;
+      clearTimeout(hbTimer);
+      clearTimeout(reconnectTimer);
+      if (ws) ws.close();
+    };
   }
 
   window.LoyaltyCore = {
@@ -277,6 +327,7 @@
     registerCustomer,
     createOrder,
     confirmOrder,
-    redeemReward
+    redeemReward,
+    subscribeOrdersRealtime
   };
 })();
