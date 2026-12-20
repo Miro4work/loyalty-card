@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>واجهة الكاشير — تثبيت الطلبات والولاء</title>
+  <style>
+    :root { --primary: #2b211e; --accent: #d9534f; --success: #2e7d32; --bg: #f4f1ec; --card: #fff; --border: #dfd8cd; --muted: #666; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+    body { background: var(--bg); color: #222; padding: 18px 12px 60px; line-height: 1.6; }
+    .container { max-width: 960px; margin: 0 auto; }
+    header { background: var(--primary); color: #fff; padding: 18px 20px; border-radius: 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+    .search-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    .search-bar input { flex: 1; min-width: 180px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 1rem; }
+    .btn { border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700; cursor: pointer; font-size: 0.92rem; }
+    .btn-sm { padding: 6px 11px; font-size: 0.84rem; border-radius: 8px; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: #222; }
+    .order-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 10px; background: #fffdf9; }
+    .order-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+    .pill { padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+    .pending { background: #fff3cd; color: #856404; }
+    .confirmed { background: #d4edda; color: #155724; }
+    .small-muted { color: var(--muted); font-size: 0.86rem; }
+    textarea { width: 100%; min-height: 110px; border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-family: monospace; font-size: 0.85rem; margin-top: 8px; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(100px); background: #222; color: #fff; padding: 11px 18px; border-radius: 12px; z-index: 999; transition: transform 0.25s ease; }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>واجهة الكاشير — إدارة الطلبات والأختام</h1>
+        <p style="color:#e6d6c3;font-size:0.9rem;">صفحة مستقلة لتثبيت أرقام الطلبات واستبدال الوجبات المجانية</p>
+      </div>
+      <a href="./index.html" style="color:#ffe082;font-weight:700;text-decoration:none;">فتح واجهة الزبون ←</a>
+    </header>
+
+    <section class="card">
+      <h2>تثبيت طلب برقم الوصل</h2>
+      <div class="search-bar">
+        <input type="text" id="orderCodeInput" placeholder="أدخل رقم الطلب (مثال: SHW-1042)" />
+        <button class="btn btn-primary" id="confirmBtn">تثبيت الطلب (+1 نقطة)</button>
+      </div>
+      <h3 style="margin:14px 0 8px;">الطلبات المسجلة</h3>
+      <div id="ordersList"></div>
+    </section>
+
+    <section class="card">
+      <h2>مزامنة يدوية للتجربة بين الأجهزة (JSON)</h2>
+      <p class="small-muted">إذا اختبرت على جهازين مختلفين بدون قاعدة بيانات، انسخ JSON من جهاز والصقه بالثاني واضغط استيراد.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        <button class="btn btn-outline btn-sm" id="exportBtn">تصدير البيانات</button>
+        <button class="btn btn-success btn-sm" id="importBtn">استيراد البيانات</button>
+      </div>
+      <textarea id="syncBox" placeholder="يظهر هنا JSON البيانات..."></textarea>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./shared-core.js"></script>
+  <script>
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
+    }
+
+    function handleConfirm(code) {
+      const res = LoyaltyCore.confirmOrder(code);
+      showToast(res.message);
+      if (res.ok) {
+        document.getElementById("orderCodeInput").value = "";
+        renderOrders();
+      }
+    }
+
+    function handleRedeem(customerKey) {
+      const res = LoyaltyCore.redeemReward(customerKey);
+      showToast(res.message);
+      if (res.ok) renderOrders();
+    }
+
+    document.getElementById("confirmBtn").addEventListener("click", () => {
+      handleConfirm(document.getElementById("orderCodeInput").value);
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      document.getElementById("syncBox").value = LoyaltyCore.exportStateJSON();
+      showToast("تم تصدير البيانات.");
+    });
+
+    document.getElementById("importBtn").addEventListener("click", () => {
+      try {
+        LoyaltyCore.importStateJSON(document.getElementById("syncBox").value);
+        renderOrders();
+        showToast("تم استيراد البيانات وتحديث الطلبات.");
+      } catch {
+        showToast("صيغة JSON غير صحيحة.");
+      }
+    });
+
+    function renderOrders() {
+      const state = LoyaltyCore.loadState();
+      const wrap = document.getElementById("ordersList");
+      if (!state.orders.length) {
+        wrap.innerHTML = `<p class="small-muted">ما في طلبات مسجلة بعد.</p>`;
+        return;
+      }
+      wrap.innerHTML = state.orders.map(o => {
+        const cust = state.customers[o.customerKey];
+        const stamps = cust ? `${cust.stamps}/${LoyaltyCore.TARGET_STAMPS}` : "0/5";
+        const canRedeem = cust && cust.stamps >= LoyaltyCore.TARGET_STAMPS;
+        return `
+          <div class="order-card">
+            <div class="order-top">
+              <div><strong>${o.code}</strong> <span class="small-muted">— ${o.customerName} ${o.customerPhone ? "(" + o.customerPhone + ")" : ""}</span></div>
+              <span class="pill ${o.status === "confirmed" ? "confirmed" : "pending"}">${o.status === "confirmed" ? "مؤكد ✓" : "بانتظار التأكيد"}</span>
+            </div>
+            <div class="small-muted" style="margin-bottom:8px;">الوقت: ${o.time} | الإجمالي: <strong>${LoyaltyCore.fmtPrice(o.total)}</strong> | رصيد الزبون: <strong>${stamps}</strong></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              ${o.status === "pending" ? `<button class="btn btn-primary btn-sm" onclick="handleConfirm('${o.code}')">تثبيت الطلب (+1)</button>` : ""}
+              ${canRedeem ? `<button class="btn btn-success btn-sm" onclick="handleRedeem('${o.customerKey}')">استبدال الوجبة المجانية</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.addEventListener("storage", e => {
+      if (e.key === "shawarma_loyalty_shared_v1") renderOrders();
+    });
+    renderOrders();
+  </script>
+</body>
+</html>
