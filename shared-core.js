@@ -2,6 +2,10 @@
   const TARGET_STAMPS = 5;
   const STORAGE_KEY = "shawarma_loyalty_shared_v1";
 
+  // ضع بيانات مشروعك من Supabase هنا
+  const SUPABASE_URL = "https://qsjdqdbgqfugglpvquhb.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_151OX5kpiiR5Zbz_HZ_jUA_wcrvSz44";
+
   const MENU_ITEMS = [
     { id: 1, name: "سندويش شاورما دجاج عربي", category: "شاورما", price: 25000 },
     { id: 2, name: "وجبة شاورما دجاج سوبر", category: "شاورما", price: 45000 },
@@ -20,12 +24,19 @@
     { id: 15, name: "مشروب غازي / عيران", category: "مقبلات ومشروبات", price: 10000 }
   ];
 
-  const DEFAULT_STATE = {
-    customers: {},
-    orders: []
-  };
+  const DEFAULT_STATE = { customers: {}, orders: [] };
+  let memoryState = loadLocalState();
 
-  function loadState() {
+  function isCloudEnabled() {
+    return (
+      SUPABASE_URL.startsWith("https://") &&
+      !SUPABASE_URL.includes("YOUR_PROJECT_REF") &&
+      SUPABASE_ANON_KEY &&
+      !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY")
+    );
+  }
+
+  function loadLocalState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : { ...DEFAULT_STATE };
@@ -34,8 +45,64 @@
     }
   }
 
-  function saveState(state) {
+  function saveLocalState(state) {
+    memoryState = state;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function loadState() {
+    return memoryState;
+  }
+
+  async function sbRequest(path, options = {}) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      ...options,
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      }
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(errText || `Supabase error ${res.status}`);
+    }
+    const text = await res.text();
+    return text ? JSON.parse(text) : null;
+  }
+
+  async function syncFromCloud() {
+    if (!isCloudEnabled()) return memoryState;
+    const [custRows, orderRows] = await Promise.all([
+      sbRequest("customers?select=*"),
+      sbRequest("orders?select=*&order=created_at.desc")
+    ]);
+
+    const customers = {};
+    for (const r of custRows || []) {
+      customers[r.key] = {
+        name: r.name,
+        phone: r.phone || "",
+        stamps: Number(r.stamps) || 0,
+        rewardsRedeemed: Number(r.rewards_redeemed) || 0
+      };
+    }
+
+    const orders = (orderRows || []).map(r => ({
+      code: r.code,
+      customerKey: r.customer_key,
+      customerName: r.customer_name,
+      customerPhone: r.customer_phone || "",
+      items: Array.isArray(r.items) ? r.items : [],
+      total: Number(r.total) || 0,
+      time: r.order_time,
+      status: r.status
+    }));
+
+    const next = { customers, orders };
+    saveLocalState(next);
+    return next;
   }
 
   function fmtPrice(num) {
@@ -51,23 +118,45 @@
     return `SHW-${num}`;
   }
 
-  function registerCustomer(name, phone) {
-    const state = loadState();
+  async function registerCustomer(name, phone) {
     const cleanName = name.trim();
     const cleanPhone = (phone || "").trim();
     const key = makeCustomerKey(cleanName, cleanPhone);
-    if (!state.customers[key]) {
-      state.customers[key] = { name: cleanName, phone: cleanPhone, stamps: 0, rewardsRedeemed: 0 };
-    } else {
-      state.customers[key].name = cleanName;
-      if (cleanPhone) state.customers[key].phone = cleanPhone;
+    const state = loadLocalState();
+    const existing = state.customers[key];
+
+    const record = {
+      name: cleanName,
+      phone: cleanPhone || (existing ? existing.phone : ""),
+      stamps: existing ? existing.stamps : 0,
+      rewardsRedeemed: existing ? existing.rewardsRedeemed : 0
+    };
+
+    if (isCloudEnabled()) {
+      await sbRequest("customers?on_conflict=key", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+        body: JSON.stringify([{
+          key,
+          name: record.name,
+          phone: record.phone,
+          stamps: record.stamps,
+          rewards_redeemed: record.rewardsRedeemed,
+          updated_at: new Date().toISOString()
+        }])
+      });
+      await syncFromCloud();
+      const updated = loadLocalState();
+      return { key, record: updated.customers[key] || record };
     }
-    saveState(state);
-    return { key, record: state.customers[key] };
+
+    state.customers[key] = record;
+    saveLocalState(state);
+    return { key, record };
   }
 
-  function createOrder(customerKey, cartItems) {
-    const state = loadState();
+  async function createOrder(customerKey, cartItems) {
+    const state = loadLocalState();
     const cust = state.customers[customerKey];
     if (!cust || !Array.isArray(cartItems) || cartItems.length === 0) return null;
 
@@ -90,67 +179,104 @@
       status: "pending"
     };
 
+    if (isCloudEnabled()) {
+      await sbRequest("orders", {
+        method: "POST",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify([{
+          code: order.code,
+          customer_key: order.customerKey,
+          customer_name: order.customerName,
+          customer_phone: order.customerPhone,
+          items: order.items,
+          total: order.total,
+          order_time: order.time,
+          status: order.status
+        }])
+      });
+      await syncFromCloud();
+      return order;
+    }
+
     state.orders.unshift(order);
-    saveState(state);
+    saveLocalState(state);
     return order;
   }
 
-  function confirmOrder(rawCode) {
+  async function confirmOrder(rawCode) {
     const code = (rawCode || "").trim().toUpperCase();
     if (!code) return { ok: false, message: "أدخل رقم الطلب أولاً." };
 
-    const state = loadState();
+    if (isCloudEnabled()) await syncFromCloud();
+    const state = loadLocalState();
     const order = state.orders.find(o => o.code.toUpperCase() === code);
     if (!order) return { ok: false, message: "رقم الطلب غير موجود!" };
     if (order.status === "confirmed") {
       return { ok: false, message: `الطلب ${order.code} مؤكد مسبقاً.` };
     }
 
-    order.status = "confirmed";
     const cust = state.customers[order.customerKey];
-    if (cust && cust.stamps < TARGET_STAMPS) {
-      cust.stamps += 1;
+    const nextStamps = cust ? Math.min(TARGET_STAMPS, (cust.stamps || 0) + 1) : 0;
+
+    if (isCloudEnabled()) {
+      await sbRequest(`orders?code=eq.${encodeURIComponent(order.code)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: "confirmed" })
+      });
+      if (cust) {
+        await sbRequest(`customers?key=eq.${encodeURIComponent(order.customerKey)}`, {
+          method: "PATCH",
+          body: JSON.stringify({ stamps: nextStamps, updated_at: new Date().toISOString() })
+        });
+      }
+      await syncFromCloud();
+      return { ok: true, order: { ...order, status: "confirmed" }, customer: cust };
     }
-    saveState(state);
+
+    order.status = "confirmed";
+    if (cust) cust.stamps = nextStamps;
+    saveLocalState(state);
     return { ok: true, order, customer: cust };
   }
 
-  function redeemReward(customerKey) {
-    const state = loadState();
+  async function redeemReward(customerKey) {
+    if (isCloudEnabled()) await syncFromCloud();
+    const state = loadLocalState();
     const cust = state.customers[customerKey];
     if (!cust || cust.stamps < TARGET_STAMPS) {
       return { ok: false, message: "الزبون لم يكمل 5 أختام بعد." };
     }
+
+    const nextRewards = (cust.rewardsRedeemed || 0) + 1;
+    if (isCloudEnabled()) {
+      await sbRequest(`customers?key=eq.${encodeURIComponent(customerKey)}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          stamps: 0,
+          rewards_redeemed: nextRewards,
+          updated_at: new Date().toISOString()
+        })
+      });
+      await syncFromCloud();
+      return { ok: true, customer: { ...cust, stamps: 0, rewardsRedeemed: nextRewards } };
+    }
+
     cust.stamps = 0;
-    cust.rewardsRedeemed += 1;
-    saveState(state);
+    cust.rewardsRedeemed = nextRewards;
+    saveLocalState(state);
     return { ok: true, customer: cust };
-  }
-
-  function exportStateJSON() {
-    return JSON.stringify(loadState(), null, 2);
-  }
-
-  function importStateJSON(jsonText) {
-    const parsed = JSON.parse(jsonText);
-    const normalized = {
-      customers: parsed && typeof parsed.customers === "object" ? parsed.customers : {},
-      orders: Array.isArray(parsed && parsed.orders) ? parsed.orders : []
-    };
-    saveState(normalized);
   }
 
   window.LoyaltyCore = {
     TARGET_STAMPS,
     MENU_ITEMS,
+    isCloudEnabled,
     loadState,
-    saveState,
+    syncFromCloud,
     fmtPrice,
     registerCustomer,
     createOrder,
     confirmOrder,
-    redeemReward,
-    exportStateJSON,
-    importStateJSON
+    redeemReward
   };
 })();
