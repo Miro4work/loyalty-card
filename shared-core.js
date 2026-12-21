@@ -6,21 +6,21 @@
   const SUPABASE_ANON_KEY = "sb_publishable_151OX5kpiiR5Zbz_HZ_jUA_wcrvSz44";
 
   const MENU_ITEMS = [
-    { id: 1, name: "سندويش شاورما دجاج عربي", category: "شاورما", price: 25000 },
-    { id: 2, name: "وجبة شاورما دجاج سوبر", category: "شاورما", price: 45000 },
-    { id: 3, name: "سندويش شاورما لحمة", category: "شاورما", price: 35000 },
-    { id: 4, name: "وجبة شاورما عربي دبل", category: "شاورما", price: 60000 },
-    { id: 5, name: "سندويش شاورما صمون بالجبنة", category: "شاورما", price: 32000 },
-    { id: 6, name: "سندويش كريسبي دجاج", category: "غربي", price: 38000 },
-    { id: 7, name: "وجبة كريسبي 5 قطع", category: "غربي", price: 58000 },
-    { id: 8, name: "سندويش زنجر حار", category: "غربي", price: 40000 },
-    { id: 9, name: "برغر لحم كلاسيك", category: "غربي", price: 42000 },
-    { id: 10, name: "تشيز برغر دبل", category: "غربي", price: 55000 },
-    { id: 11, name: "سندويش فاهيتا دجاج", category: "غربي", price: 44000 },
-    { id: 12, name: "سندويش فرانسيسكو", category: "غربي", price: 42000 },
-    { id: 13, name: "صحن بطاطا مقلية بالجبنة", category: "مقبلات ومشروبات", price: 22000 },
-    { id: 14, name: "أصابع موزاريلا (6 قطع)", category: "مقبلات ومشروبات", price: 28000 },
-    { id: 15, name: "مشروب غازي / عيران", category: "مقبلات ومشروبات", price: 10000 }
+    { id: 1, name: "سندويش شاورما دجاج عربي", category: "شاورما", price: 25000, image: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=600&q=75" },
+    { id: 2, name: "وجبة شاورما دجاج سوبر", category: "شاورما", price: 45000, image: "https://images.unsplash.com/photo-1561651823-34feb02250e4?auto=format&fit=crop&w=600&q=75" },
+    { id: 3, name: "سندويش شاورما لحمة", category: "شاورما", price: 35000, image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=75" },
+    { id: 4, name: "وجبة شاورما عربي دبل", category: "شاورما", price: 60000, image: "https://images.unsplash.com/photo-1644364935906-792b2245a2c0?auto=format&fit=crop&w=600&q=75" },
+    { id: 5, name: "سندويش شاورما صمون بالجبنة", category: "شاورما", price: 32000, image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=600&q=75" },
+    { id: 6, name: "سندويش كريسبي دجاج", category: "غربي", price: 38000, image: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=600&q=75" },
+    { id: 7, name: "وجبة كريسبي 5 قطع", category: "غربي", price: 58000, image: "https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=600&q=75" },
+    { id: 8, name: "سندويش زنجر حار", category: "غربي", price: 40000, image: "https://images.unsplash.com/photo-1606755962773-d324e0a13086?auto=format&fit=crop&w=600&q=75" },
+    { id: 9, name: "برغر لحم كلاسيك", category: "غربي", price: 42000, image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=75" },
+    { id: 10, name: "تشيز برغر دبل", category: "غربي", price: 55000, image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&w=600&q=75" },
+    { id: 11, name: "سندويش فاهيتا دجاج", category: "غربي", price: 44000, image: "https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?auto=format&fit=crop&w=600&q=75" },
+    { id: 12, name: "سندويش فرانسيسكو", category: "غربي", price: 42000, image: "https://images.unsplash.com/photo-1539252554453-80ab65ce3586?auto=format&fit=crop&w=600&q=75" },
+    { id: 13, name: "صحن بطاطا مقلية بالجبنة", category: "مقبلات ومشروبات", price: 22000, image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=600&q=75" },
+    { id: 14, name: "أصابع موزاريلا (6 قطع)", category: "مقبلات ومشروبات", price: 28000, image: "https://images.unsplash.com/photo-1531749668029-2db88e4276c7?auto=format&fit=crop&w=600&q=75" },
+    { id: 15, name: "مشروب غازي / عيران", category: "مقبلات ومشروبات", price: 10000, image: "https://images.unsplash.com/photo-1581006852262-e4307cf6283a?auto=format&fit=crop&w=600&q=75" }
   ];
 
   const DEFAULT_STATE = { customers: {}, orders: [] };
@@ -95,6 +95,7 @@
       items: Array.isArray(r.items) ? r.items : [],
       total: Number(r.total) || 0,
       time: r.order_time,
+      createdAt: r.created_at || new Date().toISOString(),
       status: r.status
     }));
 
@@ -112,8 +113,7 @@
   }
 
   function generateOrderCode() {
-    const num = Math.floor(1000 + Math.random() * 9000);
-    return `SHW-${num}`;
+    return `SHW-${Math.floor(1000 + Math.random() * 9000)}`;
   }
 
   async function registerCustomer(name, phone) {
@@ -123,31 +123,29 @@
     const state = loadLocalState();
     const existing = state.customers[key];
 
-    const record = {
-      name: cleanName,
-      phone: cleanPhone || (existing ? existing.phone : ""),
-      stamps: existing ? existing.stamps : 0,
-      rewardsRedeemed: existing ? existing.rewardsRedeemed : 0
-    };
-
     if (isCloudEnabled()) {
-      await sbRequest("customers?on_conflict=key", {
-        method: "POST",
-        headers: { Prefer: "resolution=merge-duplicates,return=representation" },
-        body: JSON.stringify([{
-          key,
-          name: record.name,
-          phone: record.phone,
-          stamps: record.stamps,
-          rewards_redeemed: record.rewardsRedeemed,
-          updated_at: new Date().toISOString()
-        }])
-      });
       await syncFromCloud();
-      const updated = loadLocalState();
-      return { key, record: updated.customers[key] || record };
+      const cloudExisting = loadLocalState().customers[key];
+      if (!cloudExisting) {
+        await sbRequest("customers", {
+          method: "POST",
+          headers: { Prefer: "return=representation" },
+          body: JSON.stringify([{
+            key,
+            name: cleanName,
+            phone: cleanPhone,
+            stamps: 0,
+            rewards_redeemed: 0,
+            updated_at: new Date().toISOString()
+          }])
+        });
+        await syncFromCloud();
+      }
+      const updated = loadLocalState().customers[key];
+      return { key, record: updated || { name: cleanName, phone: cleanPhone, stamps: 0, rewardsRedeemed: 0 } };
     }
 
+    const record = existing || { name: cleanName, phone: cleanPhone, stamps: 0, rewardsRedeemed: 0 };
     state.customers[key] = record;
     saveLocalState(state);
     return { key, record };
@@ -165,6 +163,7 @@
     const total = items.reduce((s, i) => s + i.subtotal, 0);
     const code = generateOrderCode();
     const time = new Date().toLocaleTimeString("ar-SY", { hour: "2-digit", minute: "2-digit" });
+    const createdAt = new Date().toISOString();
 
     const order = {
       code,
@@ -174,6 +173,7 @@
       items,
       total,
       time,
+      createdAt,
       status: "pending"
     };
 
@@ -189,7 +189,7 @@
           items: order.items,
           total: order.total,
           order_time: order.time,
-          status: order.status
+          status: "pending"
         }])
       });
       await syncFromCloud();
@@ -201,68 +201,47 @@
     return order;
   }
 
-  async function confirmOrder(rawCode) {
+  async function confirmOrder(rawCode, pin) {
     const code = (rawCode || "").trim().toUpperCase();
     if (!code) return { ok: false, message: "أدخل رقم الطلب أولاً." };
 
-    if (isCloudEnabled()) await syncFromCloud();
+    if (isCloudEnabled()) {
+      const res = await sbRequest("rpc/confirm_order_secure", {
+        method: "POST",
+        body: JSON.stringify({ p_code: code, p_pin: String(pin || "") })
+      });
+      await syncFromCloud();
+      return res || { ok: false, message: "فشل تثبيت الطلب" };
+    }
+
     const state = loadLocalState();
     const order = state.orders.find(o => o.code.toUpperCase() === code);
     if (!order) return { ok: false, message: "رقم الطلب غير موجود!" };
-    if (order.status === "confirmed") {
-      return { ok: false, message: `الطلب ${order.code} مؤكد مسبقاً.` };
-    }
-
-    const cust = state.customers[order.customerKey];
-    const nextStamps = cust ? Math.min(TARGET_STAMPS, (cust.stamps || 0) + 1) : 0;
-
-    if (isCloudEnabled()) {
-      await sbRequest(`orders?code=eq.${encodeURIComponent(order.code)}`, {
-        method: "PATCH",
-        body: JSON.stringify({ status: "confirmed" })
-      });
-      if (cust) {
-        await sbRequest(`customers?key=eq.${encodeURIComponent(order.customerKey)}`, {
-          method: "PATCH",
-          body: JSON.stringify({ stamps: nextStamps, updated_at: new Date().toISOString() })
-        });
-      }
-      await syncFromCloud();
-      return { ok: true, message: `تم تثبيت الطلب ${order.code} ✓`, order: { ...order, status: "confirmed" }, customer: cust };
-    }
-
+    if (order.status === "confirmed") return { ok: false, message: "الطلب مؤكد مسبقاً." };
     order.status = "confirmed";
-    if (cust) cust.stamps = nextStamps;
+    const cust = state.customers[order.customerKey];
+    if (cust) cust.stamps = Math.min(TARGET_STAMPS, (cust.stamps || 0) + 1);
     saveLocalState(state);
-    return { ok: true, message: `تم تثبيت الطلب ${order.code} ✓`, order, customer: cust };
+    return { ok: true, message: `تم تثبيت الطلب ${order.code} ✓` };
   }
 
-  async function redeemReward(customerKey) {
-    if (isCloudEnabled()) await syncFromCloud();
-    const state = loadLocalState();
-    const cust = state.customers[customerKey];
-    if (!cust || cust.stamps < TARGET_STAMPS) {
-      return { ok: false, message: "الزبون لم يكمل 5 أختام بعد." };
-    }
-
-    const nextRewards = (cust.rewardsRedeemed || 0) + 1;
+  async function redeemReward(customerKey, pin) {
     if (isCloudEnabled()) {
-      await sbRequest(`customers?key=eq.${encodeURIComponent(customerKey)}`, {
-        method: "PATCH",
-        body: JSON.stringify({
-          stamps: 0,
-          rewards_redeemed: nextRewards,
-          updated_at: new Date().toISOString()
-        })
+      const res = await sbRequest("rpc/redeem_reward_secure", {
+        method: "POST",
+        body: JSON.stringify({ p_customer_key: customerKey, p_pin: String(pin || "") })
       });
       await syncFromCloud();
-      return { ok: true, message: "تم استبدال الوجبة المجانية ✓", customer: { ...cust, stamps: 0, rewardsRedeemed: nextRewards } };
+      return res || { ok: false, message: "فشل الاستبدال" };
     }
 
+    const state = loadLocalState();
+    const cust = state.customers[customerKey];
+    if (!cust || cust.stamps < TARGET_STAMPS) return { ok: false, message: "الزبون لم يكمل 5 أختام بعد." };
     cust.stamps = 0;
-    cust.rewardsRedeemed = nextRewards;
+    cust.rewardsRedeemed = (cust.rewardsRedeemed || 0) + 1;
     saveLocalState(state);
-    return { ok: true, message: "تم استبدال الوجبة المجانية ✓", customer: cust };
+    return { ok: true, message: "تم استبدال الوجبة المجانية ✓" };
   }
 
   function subscribeOrdersRealtime(onChange) {
@@ -270,15 +249,10 @@
     const wsUrl = SUPABASE_URL.replace(/^https:\/\//, "wss://") +
       `/realtime/v1/websocket?apikey=${encodeURIComponent(SUPABASE_ANON_KEY)}&vsn=1.0.0`;
 
-    let ws;
-    let hbTimer;
-    let reconnectTimer;
-    let closed = false;
-
+    let ws, hbTimer, reconnectTimer, closed = false;
     const connect = () => {
       if (closed) return;
       ws = new WebSocket(wsUrl);
-
       ws.onopen = () => {
         ws.send(JSON.stringify({
           topic: "realtime:public:orders",
@@ -292,7 +266,6 @@
           }
         }, 25000);
       };
-
       ws.onmessage = (ev) => {
         try {
           const msg = JSON.parse(ev.data);
@@ -301,20 +274,13 @@
           }
         } catch {}
       };
-
       ws.onclose = () => {
         clearInterval(hbTimer);
         if (!closed) reconnectTimer = setTimeout(connect, 2000);
       };
     };
-
     connect();
-    return () => {
-      closed = true;
-      clearTimeout(hbTimer);
-      clearTimeout(reconnectTimer);
-      if (ws) ws.close();
-    };
+    return () => { closed = true; clearTimeout(hbTimer); clearTimeout(reconnectTimer); if (ws) ws.close(); };
   }
 
   window.LoyaltyCore = {

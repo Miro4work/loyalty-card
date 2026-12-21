@@ -8,7 +8,7 @@
     :root {
       --primary: #d9534f;
       --primary-dark: #b52b27;
-      --bg: #f7f4ef;
+      --bg: #f6f2eb;
       --card: #ffffff;
       --text: #222222;
       --muted: #666666;
@@ -17,59 +17,78 @@
       --dark: #2b211e;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 16px 12px 80px; line-height: 1.6; }
-    .container { max-width: 920px; margin: 0 auto; }
+    body { background: var(--bg); color: var(--text); padding: 14px 12px 90px; line-height: 1.55; }
+    .container { max-width: 960px; margin: 0 auto; }
     header {
-      background: linear-gradient(135deg, #2b211e, #4e342e);
-      color: #fff; padding: 18px 20px; border-radius: 16px; margin-bottom: 14px;
+      background: linear-gradient(135deg, #2b211e, #5d4037);
+      color: #fff; padding: 18px 20px; border-radius: 18px; margin-bottom: 14px;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      box-shadow: 0 10px 24px rgba(43,33,30,0.18);
     }
-    .badge { background: rgba(255,255,255,0.18); padding: 5px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: 0 6px 18px rgba(0,0,0,0.05); }
-    .login-box { max-width: 440px; margin: 10px auto; background: #faf7f2; border: 1px solid var(--border); border-radius: 16px; padding: 22px; text-align: center; }
+    .badge { background: rgba(255,255,255,0.18); padding: 6px 13px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px; box-shadow: 0 8px 24px rgba(0,0,0,0.05); }
+    .login-box { max-width: 440px; margin: 12px auto; background: #faf7f2; border: 1px solid var(--border); border-radius: 18px; padding: 24px; text-align: center; }
     .field { text-align: right; margin-bottom: 12px; }
     .field label { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 4px; }
-    .field input { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.95rem; background: #fff; }
-    .loyalty-box { background: linear-gradient(135deg, #d9534f, #a93226); color: #fff; border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .field input { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 11px; font-size: 0.95rem; background: #fff; }
+    .loyalty-box { background: linear-gradient(135deg, #d9534f, #9c2720); color: #fff; border-radius: 18px; padding: 18px; margin-bottom: 16px; box-shadow: 0 10px 24px rgba(217,83,79,0.22); }
     .loyalty-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
     .stamps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-    .stamp { aspect-ratio: 1 / 1; border-radius: 12px; border: 2px dashed rgba(255,255,255,0.65); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; font-size: 0.82rem; background: rgba(255,255,255,0.12); }
-    .stamp.filled { border-style: solid; border-color: #ffe082; background: #fff; color: var(--primary-dark); }
-    .reward-ready { background: #fff8e1; color: #795548; border: 1px solid #ffe082; border-radius: 10px; padding: 10px 12px; margin-top: 10px; font-weight: 700; text-align: center; display: none; }
-    .reward-ready.show { display: block; }
+    .stamp { aspect-ratio: 1 / 1; border-radius: 13px; border: 2px dashed rgba(255,255,255,0.65); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; background: rgba(255,255,255,0.12); transition: transform 0.25s ease; }
+    .stamp.filled { border-style: solid; border-color: #ffe082; background: #fff; color: var(--primary-dark); transform: scale(1.03); }
+    .reward-ready { background: #fff8e1; color: #795548; border: 1px solid #ffe082; border-radius: 11px; padding: 10px 12px; margin-top: 10px; font-weight: 700; text-align: center; display: none; }
+    .reward-ready.show { display: block; animation: popIn 0.35s ease; }
     .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .filter-btn { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border); background: #faf7f2; cursor: pointer; font-weight: 700; font-size: 0.85rem; }
+    .filter-btn { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: #faf7f2; cursor: pointer; font-weight: 700; font-size: 0.85rem; transition: all 0.2s ease; }
     .filter-btn.active { background: var(--dark); color: #fff; border-color: var(--dark); }
-    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-    .menu-item { border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: #fffdf9; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
-    .menu-cat { font-size: 0.76rem; color: var(--primary-dark); background: #fdecea; padding: 2px 9px; border-radius: 999px; align-self: flex-start; font-weight: 700; }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+    .menu-item {
+      border: 1px solid var(--border); border-radius: 15px; overflow: hidden; background: #fffdf9;
+      display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .menu-item:hover { transform: translateY(-4px); box-shadow: 0 10px 22px rgba(0,0,0,0.08); }
+    .menu-img { width: 100%; height: 145px; object-fit: cover; background: #eee; }
+    .menu-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; justify-content: space-between; }
+    .menu-cat { font-size: 0.75rem; color: var(--primary-dark); background: #fdecea; padding: 2px 9px; border-radius: 999px; align-self: flex-start; font-weight: 700; }
     .menu-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .menu-price { font-weight: 800; color: var(--success); font-size: 0.92rem; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: 10px; padding: 10px 14px; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: 10px; padding: 10px 14px; font-size: 0.92rem; font-weight: 700; cursor: pointer; transition: transform 0.12s ease, opacity 0.2s ease; }
+    .btn:active { transform: scale(0.95); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
-    .btn-sm { padding: 6px 11px; font-size: 0.84rem; border-radius: 8px; }
-    .cart-box { margin-top: 18px; background: #faf7f2; border: 2px solid var(--border); border-radius: 14px; padding: 14px; }
+    .btn-sm { padding: 7px 12px; font-size: 0.84rem; border-radius: 8px; }
+    .cart-box { margin-top: 20px; background: #faf7f2; border: 2px solid var(--border); border-radius: 16px; padding: 16px; transition: transform 0.2s ease; }
+    .cart-box.pulse { animation: pulseCart 0.35s ease; }
     .cart-list { list-style: none; margin-bottom: 10px; }
     .cart-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 0.9rem; }
     .qty-controls { display: inline-flex; align-items: center; gap: 6px; }
     .qty-btn { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border); background: #fff; font-weight: 800; cursor: pointer; }
-    .cart-total { display: flex; justify-content: space-between; font-weight: 800; margin-bottom: 10px; }
-    .receipt-box { margin-top: 16px; background: #fff; border: 2px dashed var(--dark); border-radius: 14px; padding: 18px; display: none; }
-    .receipt-box.show { display: block; }
+    .cart-total { display: flex; justify-content: space-between; font-weight: 800; margin-bottom: 10px; font-size: 1rem; }
+    .receipt-box { margin-top: 16px; background: #fff; border: 2px dashed var(--dark); border-radius: 16px; padding: 18px; display: none; }
+    .receipt-box.show { display: block; animation: popIn 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
     .receipt-header { text-align: center; border-bottom: 1px dashed var(--border); padding-bottom: 10px; margin-bottom: 12px; }
-    .order-num-big { font-size: 1.9rem; font-weight: 900; color: var(--primary-dark); letter-spacing: 2px; margin: 6px 0; }
+    .order-num-big { font-size: 2rem; font-weight: 900; color: var(--primary-dark); letter-spacing: 2px; margin: 6px 0; }
     .receipt-row { display: flex; justify-content: space-between; font-size: 0.92rem; margin-bottom: 5px; }
     .receipt-items { list-style: none; margin: 10px 0; padding: 8px 0; border-top: 1px dashed var(--border); border-bottom: 1px dashed var(--border); }
     .receipt-items li { display: flex; justify-content: space-between; font-size: 0.9rem; padding: 3px 0; }
-    .status-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+    .status-pill { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
     .status-pending { background: #fff3cd; color: #856404; }
     .status-confirmed { background: #d4edda; color: #155724; }
     .small-muted { color: var(--muted); font-size: 0.85rem; }
     .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--dark); color: #fff; padding: 11px 18px; border-radius: 12px; z-index: 999; transition: transform 0.25s ease; }
     .toast.show { transform: translateX(-50%) translateY(0); }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes pulseCart {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.02); border-color: var(--primary); }
+      100% { transform: scale(1); }
+    }
   </style>
 </head>
 <body>
@@ -121,7 +140,7 @@
         </div>
         <div class="menu-grid" id="menuGrid"></div>
 
-        <div class="cart-box">
+        <div class="cart-box" id="cartBox">
           <h3>سلة طلبك</h3>
           <ul class="cart-list" id="cartList"></ul>
           <div class="cart-total">
@@ -183,16 +202,14 @@
         showToast(`أهلاً ${res.record.name}`);
       } catch (err) {
         console.error(err);
-        showToast("فشل الدخول: " + (err.message || "تحقق من إعدادات قاعدة البيانات"));
+        showToast("فشل الدخول: " + (err.message || "تحقق من الاتصال"));
       } finally {
         btn.disabled = false;
       }
     });
 
     document.getElementById("logoutBtn").addEventListener("click", () => {
-      session = null;
-      lastReceiptCode = null;
-      cart = [];
+      session = null; lastReceiptCode = null; cart = [];
       sessionStorage.removeItem(SESSION_KEY);
       renderAll();
     });
@@ -210,6 +227,11 @@
       const ex = cart.find(i => i.id === id);
       if (ex) ex.qty += 1; else cart.push({ id, qty: 1 });
       renderCart();
+      const box = document.getElementById("cartBox");
+      box.classList.remove("pulse");
+      void box.offsetWidth;
+      box.classList.add("pulse");
+      showToast("تمت الإضافة إلى السلة ✓");
     }
 
     function changeQty(id, delta) {
@@ -232,6 +254,7 @@
         lastReceiptCode = order.code;
         cart = [];
         renderAll();
+        document.getElementById("receiptBox").scrollIntoView({ behavior: "smooth", block: "center" });
         showToast(`تم إصدار الوصل برقم ${order.code}`);
       } catch (err) {
         console.error(err);
@@ -247,11 +270,14 @@
         : LoyaltyCore.MENU_ITEMS.filter(i => i.category === activeFilter);
       document.getElementById("menuGrid").innerHTML = items.map(item => `
         <div class="menu-item">
-          <span class="menu-cat">${item.category}</span>
-          <h3>${item.name}</h3>
-          <div class="menu-footer">
-            <span class="menu-price">${LoyaltyCore.fmtPrice(item.price)}</span>
-            <button class="btn btn-primary btn-sm" onclick="addToCart(${item.id})">+ إضافة</button>
+          <img class="menu-img" src="${item.image}" alt="${item.name}" loading="lazy" />
+          <div class="menu-body">
+            <span class="menu-cat">${item.category}</span>
+            <h3>${item.name}</h3>
+            <div class="menu-footer">
+              <span class="menu-price">${LoyaltyCore.fmtPrice(item.price)}</span>
+              <button class="btn btn-primary btn-sm" onclick="addToCart(${item.id})">+ إضافة</button>
+            </div>
           </div>
         </div>
       `).join("");
@@ -327,19 +353,10 @@
     }
 
     (async () => {
-      try {
-        if (LoyaltyCore.syncFromCloud) await LoyaltyCore.syncFromCloud();
-      } catch (e) {
-        console.warn(e);
-      }
+      try { if (LoyaltyCore.syncFromCloud) await LoyaltyCore.syncFromCloud(); } catch {}
       renderAll();
       setInterval(async () => {
-        try {
-          if (LoyaltyCore.syncFromCloud) {
-            await LoyaltyCore.syncFromCloud();
-            renderAll();
-          }
-        } catch {}
+        try { if (LoyaltyCore.syncFromCloud) { await LoyaltyCore.syncFromCloud(); renderAll(); } } catch {}
       }, 5000);
     })();
   </script>
