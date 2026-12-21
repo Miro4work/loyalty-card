@@ -52,14 +52,6 @@
     return memoryState;
   }
 
-  function getTodayPrefix() {
-    const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}${m}${day}`;
-  }
-
   function getLocalDateStr(iso) {
     const d = iso ? new Date(iso) : new Date();
     const y = d.getFullYear();
@@ -68,20 +60,26 @@
     return `${y}-${m}-${day}`;
   }
 
-  function generateDailyOrderCode(existingOrders) {
-    const prefix = getTodayPrefix();
+  function generateModernOrderCode(existingOrders, isGift) {
+    const d = new Date();
+    const dayTag = String(d.getDate()).padStart(2, "0");
+    const prefix = isGift ? `G${dayTag}` : `D${dayTag}`;
     const todayStr = getLocalDateStr();
+
     const todayOrders = (existingOrders || []).filter(o => getLocalDateStr(o.createdAt) === todayStr);
-    let maxNum = 0;
+    let maxSeq = 0;
+
     for (const o of todayOrders) {
-      const match = String(o.code || "").match(/^(\d{8})-(\d+)$/);
-      if (match && match[1] === prefix) {
-        const n = parseInt(match[2], 10);
-        if (n > maxNum) maxNum = n;
+      const code = String(o.code || "").toUpperCase();
+      const match = code.match(/^(?:D|G)\d{2}-(\d+)$/);
+      if (match) {
+        const n = parseInt(match[1], 10);
+        if (n > maxSeq) maxSeq = n;
       }
     }
-    const nextNum = Math.max(maxNum + 1, todayOrders.length + 1);
-    return `${prefix}-${nextNum}`;
+
+    const nextSeq = String(Math.max(maxSeq + 1, todayOrders.length + 1)).padStart(2, "0");
+    return `${prefix}-${nextSeq}`;
   }
 
   async function sbRequest(path, options = {}) {
@@ -130,7 +128,7 @@
       time: r.order_time,
       createdAt: r.created_at || new Date().toISOString(),
       status: r.status,
-      isGift: Boolean(r.is_gift)
+      isGift: Boolean(r.is_gift) || String(r.code || "").toUpperCase().startsWith("G")
     }));
 
     const next = { customers, orders };
@@ -192,7 +190,7 @@
     });
     const total = items.reduce((s, i) => s + i.subtotal, 0);
     const isGift = (cust.stamps || 0) >= TARGET_STAMPS;
-    const code = generateDailyOrderCode(state.orders);
+    const code = generateModernOrderCode(state.orders, isGift);
     const time = new Date().toLocaleTimeString("ar-SY", { hour: "2-digit", minute: "2-digit" });
     const createdAt = new Date().toISOString();
 
@@ -267,6 +265,7 @@
     const state = loadLocalState();
     const order = state.orders.find(o => o.code === code);
     if (!order) return { ok: false, message: "الطلب غير موجود." };
+    if (order.status === "confirmed") return { ok: false, message: "لا يمكن إلغاء طلب مؤكد." };
     order.status = "cancelled";
     saveLocalState(state);
     return { ok: true, message: `تم إلغاء الطلب ${code}` };
@@ -296,18 +295,6 @@
     }
     saveLocalState(state);
     return { ok: true, message: `تم تثبيت الطلب ${order.code} ✓` };
-  }
-
-  async function redeemReward(customerKey, pin) {
-    if (isCloudEnabled()) {
-      const res = await sbRequest("rpc/redeem_reward_secure", {
-        method: "POST",
-        body: JSON.stringify({ p_customer_key: customerKey, p_pin: String(pin || "") })
-      });
-      await syncFromCloud();
-      return res || { ok: false, message: "فشل الاستبدال" };
-    }
-    return { ok: true, message: "تم الاستبدال" };
   }
 
   function subscribeOrdersRealtime(onChange) {
@@ -362,7 +349,6 @@
     cancelOrderByCustomer,
     cancelOrderByCashier,
     confirmOrder,
-    redeemReward,
     subscribeOrdersRealtime
   };
 })();

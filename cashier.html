@@ -31,6 +31,8 @@
     .order-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 10px; background: #fffdf9; }
     .order-card.is-gift { border: 2px solid var(--gift); background: #fdf7ff; }
     .order-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+    .code-badge { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 900; padding: 2px 9px; border-radius: 8px; background: #efe9df; color: var(--primary); }
+    .code-badge.gift { background: #f3e5f5; color: var(--gift); }
     .pill { padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
     .pending { background: #fff3cd; color: #856404; }
     .confirmed { background: #d4edda; color: #155724; }
@@ -92,7 +94,7 @@
       <section class="card">
         <h2>تثبيت طلب برقم الوصل</h2>
         <div class="search-bar">
-          <input type="text" id="orderCodeInput" placeholder="مثال: 20261221-1" />
+          <input type="text" id="orderCodeInput" placeholder="مثال: D21-01 أو G21-01" />
           <button class="btn btn-primary" id="confirmBtn">تثبيت الطلب</button>
         </div>
       </section>
@@ -133,7 +135,7 @@
 
     let unsubscribeRealtime = null;
     let pollTimer = null;
-    let lastKnownOrderCodes = new Set();
+    let lastKnownOrdersMap = new Map();
 
     async function sha256Hex(text) {
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
@@ -145,25 +147,34 @@
       t.textContent = msg;
       t.classList.add("show");
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
+      window.__toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
     }
 
-    async function startLiveSync(notifyOnNew = false) {
+    async function startLiveSync(notifyOnChanges = false) {
       if (unsubscribeRealtime) unsubscribeRealtime();
       clearInterval(pollTimer);
 
       const prevState = LoyaltyCore.loadState();
-      if (notifyOnNew && prevState.orders.length) {
-        lastKnownOrderCodes = new Set(prevState.orders.map(o => o.code));
-      }
+      const prevMap = new Map((prevState.orders || []).map(o => [o.code, o.status]));
 
       await LoyaltyCore.syncFromCloud();
       const currentState = LoyaltyCore.loadState();
-      if (notifyOnNew) {
-        const newlyArrived = currentState.orders.filter(o => !lastKnownOrderCodes.has(o.code));
-        if (newlyArrived.length) showToast(`وصل طلب جديد: ${newlyArrived[0].code}`);
+
+      if (notifyOnChanges && prevMap.size > 0) {
+        for (const o of currentState.orders) {
+          const prevStatus = prevMap.get(o.code);
+          if (!prevStatus) {
+            showToast(`وصل طلب جديد: ${o.code}`);
+            break;
+          }
+          if (prevStatus !== "cancelled" && o.status === "cancelled") {
+            showToast(`الزبون ألغى الطلب ${o.code}`);
+            break;
+          }
+        }
       }
-      lastKnownOrderCodes = new Set(currentState.orders.map(o => o.code));
+
+      lastKnownOrdersMap = new Map((currentState.orders || []).map(o => [o.code, o.status]));
       renderAll();
 
       unsubscribeRealtime = LoyaltyCore.subscribeOrdersRealtime(async () => {
@@ -174,7 +185,7 @@
         if (sessionStorage.getItem(CASHIER_AUTH_KEY) === "1") {
           await startLiveSync(true);
         }
-      }, 3000);
+      }, 2500);
     }
 
     function setUnlocked(unlocked) {
@@ -250,8 +261,8 @@
           history.map(o => `
             <div class="order-card ${o.isGift ? "is-gift" : ""}">
               <div class="order-top">
-                <strong>${o.code} ${o.isGift ? "(هدية)" : ""}</strong>
-                <span class="pill ${o.status}">${o.status === "confirmed" ? "مؤكد ✓" : o.status === "cancelled" ? "ملغي" : "بانتظار التأكيد"}</span>
+                <span class="code-badge ${o.isGift ? "gift" : ""}">${o.code}</span>
+                <span class="pill ${o.status}">${o.status === "confirmed" ? "مؤكد ✓" : o.status === "cancelled" ? "ملغي ✕" : "بانتظار التأكيد"}</span>
               </div>
               <div class="small-muted">${LoyaltyCore.getLocalDateStr(o.createdAt)} — ${o.time} | ${LoyaltyCore.fmtPrice(o.total)}</div>
               <ul style="margin:6px 0 0;padding-right:18px;font-size:0.88rem;">
@@ -322,21 +333,27 @@
             `</ul>`
           : `<div class="small-muted" style="margin-bottom:8px;">لا توجد تفاصيل أصناف.</div>`;
 
+        const actionsHtml = o.status === "pending"
+          ? o.isGift
+            ? `<button class="btn btn-success btn-sm" onclick="handleConfirm('${o.code}')">تثبيت الهدية</button>`
+            : `<button class="btn btn-primary btn-sm" onclick="handleConfirm('${o.code}')">تثبيت الطلب (+1)</button>
+               <button class="btn btn-danger btn-sm" onclick="handleCancel('${o.code}')">إلغاء الطلب</button>`
+          : "";
+
         return `
           <div class="order-card ${o.isGift ? "is-gift" : ""}">
             <div class="order-top">
               <div>
-                <strong>${o.code}</strong>
+                <span class="code-badge ${o.isGift ? "gift" : ""}">${o.code}</span>
                 <span class="small-muted">— ${o.customerName} ${o.customerPhone ? "(" + o.customerPhone + ")" : ""}</span>
-                ${o.isGift ? `<span class="pill gift-pill">طلب هدية</span>` : ""}
+                ${o.isGift ? `<span class="pill gift-pill">وجبة مجانية</span>` : ""}
               </div>
               <span class="pill ${o.status}">${statusLabel}</span>
             </div>
             ${itemsHtml}
             <div class="small-muted" style="margin-bottom:8px;">الوقت: ${o.time} | الإجمالي: ${priceHtml} | الرصيد: <strong>${stamps}</strong></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              ${o.status === "pending" ? `<button class="btn btn-primary btn-sm" onclick="handleConfirm('${o.code}')">${o.isGift ? "تثبيت الهدية (تصفير الأختام)" : "تثبيت الطلب (+1)"}</button>` : ""}
-              ${o.status !== "cancelled" ? `<button class="btn btn-danger btn-sm" onclick="handleCancel('${o.code}')">إلغاء الطلب</button>` : ""}
+              ${actionsHtml}
               <button class="btn btn-dark btn-sm" onclick="openCustomerHistory('${o.customerKey}')">سجل الزبون</button>
             </div>
           </div>
