@@ -52,6 +52,38 @@
     return memoryState;
   }
 
+  function getTodayPrefix() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}${m}${day}`;
+  }
+
+  function getLocalDateStr(iso) {
+    const d = iso ? new Date(iso) : new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function generateDailyOrderCode(existingOrders) {
+    const prefix = getTodayPrefix();
+    const todayStr = getLocalDateStr();
+    const todayOrders = (existingOrders || []).filter(o => getLocalDateStr(o.createdAt) === todayStr);
+    let maxNum = 0;
+    for (const o of todayOrders) {
+      const match = String(o.code || "").match(/^(\d{8})-(\d+)$/);
+      if (match && match[1] === prefix) {
+        const n = parseInt(match[2], 10);
+        if (n > maxNum) maxNum = n;
+      }
+    }
+    const nextNum = Math.max(maxNum + 1, todayOrders.length + 1);
+    return `${prefix}-${nextNum}`;
+  }
+
   async function sbRequest(path, options = {}) {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
       ...options,
@@ -83,7 +115,8 @@
         name: r.name,
         phone: r.phone || "",
         stamps: Number(r.stamps) || 0,
-        rewardsRedeemed: Number(r.rewards_redeemed) || 0
+        rewardsRedeemed: Number(r.rewards_redeemed) || 0,
+        createdAt: r.created_at || ""
       };
     }
 
@@ -96,7 +129,8 @@
       total: Number(r.total) || 0,
       time: r.order_time,
       createdAt: r.created_at || new Date().toISOString(),
-      status: r.status
+      status: r.status,
+      isGift: Boolean(r.is_gift)
     }));
 
     const next = { customers, orders };
@@ -112,16 +146,10 @@
     return (phone ? phone.trim() : name.trim().toLowerCase()).replace(/\s+/g, "_");
   }
 
-  function generateOrderCode() {
-    return `SHW-${Math.floor(1000 + Math.random() * 9000)}`;
-  }
-
   async function registerCustomer(name, phone) {
     const cleanName = name.trim();
     const cleanPhone = (phone || "").trim();
     const key = makeCustomerKey(cleanName, cleanPhone);
-    const state = loadLocalState();
-    const existing = state.customers[key];
 
     if (isCloudEnabled()) {
       await syncFromCloud();
@@ -142,16 +170,18 @@
         await syncFromCloud();
       }
       const updated = loadLocalState().customers[key];
-      return { key, record: updated || { name: cleanName, phone: cleanPhone, stamps: 0, rewardsRedeemed: 0 } };
+      return { key, record: updated || { name: cleanName, phone: cleanPhone, stamps: 0, rewardsRedeemed: 0, createdAt: new Date().toISOString() } };
     }
 
-    const record = existing || { name: cleanName, phone: cleanPhone, stamps: 0, rewardsRedeemed: 0 };
+    const state = loadLocalState();
+    const record = state.customers[key] || { name: cleanName, phone: cleanPhone, stamps: 0, rewardsRedeemed: 0, createdAt: new Date().toISOString() };
     state.customers[key] = record;
     saveLocalState(state);
     return { key, record };
   }
 
   async function createOrder(customerKey, cartItems) {
+    if (isCloudEnabled()) await syncFromCloud();
     const state = loadLocalState();
     const cust = state.customers[customerKey];
     if (!cust || !Array.isArray(cartItems) || cartItems.length === 0) return null;
@@ -161,7 +191,8 @@
       return { name: m.name, qty: c.qty, price: m.price, subtotal: m.price * c.qty };
     });
     const total = items.reduce((s, i) => s + i.subtotal, 0);
-    const code = generateOrderCode();
+    const isGift = (cust.stamps || 0) >= TARGET_STAMPS;
+    const code = generateDailyOrderCode(state.orders);
     const time = new Date().toLocaleTimeString("ar-SY", { hour: "2-digit", minute: "2-digit" });
     const createdAt = new Date().toISOString();
 
@@ -174,7 +205,8 @@
       total,
       time,
       createdAt,
-      status: "pending"
+      status: "pending",
+      isGift
     };
 
     if (isCloudEnabled()) {
@@ -189,7 +221,8 @@
           items: order.items,
           total: order.total,
           order_time: order.time,
-          status: "pending"
+          status: "pending",
+          is_gift: order.isGift
         }])
       });
       await syncFromCloud();
@@ -201,8 +234,46 @@
     return order;
   }
 
+  async function cancelOrderByCustomer(rawCode, customerKey) {
+    const code = (rawCode || "").trim();
+    if (!code) return { ok: false, message: "لا يوجد طلب للإلغاء." };
+    if (isCloudEnabled()) {
+      const res = await sbRequest("rpc/cancel_order_customer", {
+        method: "POST",
+        body: JSON.stringify({ p_code: code, p_customer_key: customerKey })
+      });
+      await syncFromCloud();
+      return res || { ok: false, message: "تعذر إلغاء الطلب." };
+    }
+    const state = loadLocalState();
+    const order = state.orders.find(o => o.code === code && o.customerKey === customerKey);
+    if (!order || order.status !== "pending") return { ok: false, message: "لا يمكن إلغاء هذا الطلب." };
+    order.status = "cancelled";
+    saveLocalState(state);
+    return { ok: true, message: `تم إلغاء الطلب ${code}` };
+  }
+
+  async function cancelOrderByCashier(rawCode, pin) {
+    const code = (rawCode || "").trim();
+    if (!code) return { ok: false, message: "رقم الطلب غير صالح." };
+    if (isCloudEnabled()) {
+      const res = await sbRequest("rpc/cancel_order_secure", {
+        method: "POST",
+        body: JSON.stringify({ p_code: code, p_pin: String(pin || "") })
+      });
+      await syncFromCloud();
+      return res || { ok: false, message: "تعذر إلغاء الطلب." };
+    }
+    const state = loadLocalState();
+    const order = state.orders.find(o => o.code === code);
+    if (!order) return { ok: false, message: "الطلب غير موجود." };
+    order.status = "cancelled";
+    saveLocalState(state);
+    return { ok: true, message: `تم إلغاء الطلب ${code}` };
+  }
+
   async function confirmOrder(rawCode, pin) {
-    const code = (rawCode || "").trim().toUpperCase();
+    const code = (rawCode || "").trim();
     if (!code) return { ok: false, message: "أدخل رقم الطلب أولاً." };
 
     if (isCloudEnabled()) {
@@ -215,12 +286,14 @@
     }
 
     const state = loadLocalState();
-    const order = state.orders.find(o => o.code.toUpperCase() === code);
+    const order = state.orders.find(o => o.code === code);
     if (!order) return { ok: false, message: "رقم الطلب غير موجود!" };
-    if (order.status === "confirmed") return { ok: false, message: "الطلب مؤكد مسبقاً." };
     order.status = "confirmed";
     const cust = state.customers[order.customerKey];
-    if (cust) cust.stamps = Math.min(TARGET_STAMPS, (cust.stamps || 0) + 1);
+    if (cust) {
+      if (order.isGift) { cust.stamps = 0; cust.rewardsRedeemed = (cust.rewardsRedeemed || 0) + 1; }
+      else { cust.stamps = Math.min(TARGET_STAMPS, (cust.stamps || 0) + 1); }
+    }
     saveLocalState(state);
     return { ok: true, message: `تم تثبيت الطلب ${order.code} ✓` };
   }
@@ -234,14 +307,7 @@
       await syncFromCloud();
       return res || { ok: false, message: "فشل الاستبدال" };
     }
-
-    const state = loadLocalState();
-    const cust = state.customers[customerKey];
-    if (!cust || cust.stamps < TARGET_STAMPS) return { ok: false, message: "الزبون لم يكمل 5 أختام بعد." };
-    cust.stamps = 0;
-    cust.rewardsRedeemed = (cust.rewardsRedeemed || 0) + 1;
-    saveLocalState(state);
-    return { ok: true, message: "تم استبدال الوجبة المجانية ✓" };
+    return { ok: true, message: "تم الاستبدال" };
   }
 
   function subscribeOrdersRealtime(onChange) {
@@ -290,8 +356,11 @@
     loadState,
     syncFromCloud,
     fmtPrice,
+    getLocalDateStr,
     registerCustomer,
     createOrder,
+    cancelOrderByCustomer,
+    cancelOrderByCashier,
     confirmOrder,
     redeemReward,
     subscribeOrdersRealtime

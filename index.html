@@ -13,6 +13,7 @@
       --text: #222222;
       --muted: #666666;
       --success: #2e7d32;
+      --gift: #8e24aa;
       --border: #e5dfd5;
       --dark: #2b211e;
     }
@@ -39,56 +40,50 @@
     .reward-ready { background: #fff8e1; color: #795548; border: 1px solid #ffe082; border-radius: 11px; padding: 10px 12px; margin-top: 10px; font-weight: 700; text-align: center; display: none; }
     .reward-ready.show { display: block; animation: popIn 0.35s ease; }
     .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .filter-btn { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: #faf7f2; cursor: pointer; font-weight: 700; font-size: 0.85rem; transition: all 0.2s ease; }
+    .filter-btn { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: #faf7f2; cursor: pointer; font-weight: 700; font-size: 0.85rem; }
     .filter-btn.active { background: var(--dark); color: #fff; border-color: var(--dark); }
     .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
-    .menu-item {
-      border: 1px solid var(--border); border-radius: 15px; overflow: hidden; background: #fffdf9;
-      display: flex; flex-direction: column; justify-content: space-between;
-      transition: transform 0.22s ease, box-shadow 0.22s ease;
-    }
+    .menu-item { border: 1px solid var(--border); border-radius: 15px; overflow: hidden; background: #fffdf9; display: flex; flex-direction: column; transition: transform 0.22s ease, box-shadow 0.22s ease; }
     .menu-item:hover { transform: translateY(-4px); box-shadow: 0 10px 22px rgba(0,0,0,0.08); }
     .menu-img { width: 100%; height: 145px; object-fit: cover; background: #eee; }
     .menu-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; justify-content: space-between; }
     .menu-cat { font-size: 0.75rem; color: var(--primary-dark); background: #fdecea; padding: 2px 9px; border-radius: 999px; align-self: flex-start; font-weight: 700; }
     .menu-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .menu-price { font-weight: 800; color: var(--success); font-size: 0.92rem; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: 10px; padding: 10px 14px; font-size: 0.92rem; font-weight: 700; cursor: pointer; transition: transform 0.12s ease, opacity 0.2s ease; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: 10px; padding: 10px 14px; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
     .btn:active { transform: scale(0.95); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: #c62828; color: #fff; }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
     .btn-sm { padding: 7px 12px; font-size: 0.84rem; border-radius: 8px; }
-    .cart-box { margin-top: 20px; background: #faf7f2; border: 2px solid var(--border); border-radius: 16px; padding: 16px; transition: transform 0.2s ease; }
+    .cart-box { margin-top: 20px; background: #faf7f2; border: 2px solid var(--border); border-radius: 16px; padding: 16px; }
     .cart-box.pulse { animation: pulseCart 0.35s ease; }
     .cart-list { list-style: none; margin-bottom: 10px; }
     .cart-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 0.9rem; }
     .qty-controls { display: inline-flex; align-items: center; gap: 6px; }
     .qty-btn { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border); background: #fff; font-weight: 800; cursor: pointer; }
-    .cart-total { display: flex; justify-content: space-between; font-weight: 800; margin-bottom: 10px; font-size: 1rem; }
+    .cart-total { display: flex; justify-content: space-between; align-items: center; font-weight: 800; margin-bottom: 10px; font-size: 1rem; flex-wrap: wrap; gap: 6px; }
+    .gift-note { background: #f3e5f5; color: var(--gift); border: 1px solid #ce93d8; border-radius: 10px; padding: 8px 12px; font-size: 0.88rem; font-weight: 700; margin-bottom: 10px; text-align: center; }
+    .strike { text-decoration: line-through; color: #888; margin-left: 6px; font-weight: 600; }
     .receipt-box { margin-top: 16px; background: #fff; border: 2px dashed var(--dark); border-radius: 16px; padding: 18px; display: none; }
     .receipt-box.show { display: block; animation: popIn 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+    .receipt-box.is-gift { border-color: var(--gift); background: #fdf7ff; }
     .receipt-header { text-align: center; border-bottom: 1px dashed var(--border); padding-bottom: 10px; margin-bottom: 12px; }
-    .order-num-big { font-size: 2rem; font-weight: 900; color: var(--primary-dark); letter-spacing: 2px; margin: 6px 0; }
-    .receipt-row { display: flex; justify-content: space-between; font-size: 0.92rem; margin-bottom: 5px; }
+    .order-num-big { font-size: 1.9rem; font-weight: 900; color: var(--primary-dark); letter-spacing: 1px; margin: 6px 0; }
+    .receipt-row { display: flex; justify-content: space-between; font-size: 0.92rem; margin-bottom: 5px; align-items: center; }
     .receipt-items { list-style: none; margin: 10px 0; padding: 8px 0; border-top: 1px dashed var(--border); border-bottom: 1px dashed var(--border); }
     .receipt-items li { display: flex; justify-content: space-between; font-size: 0.9rem; padding: 3px 0; }
     .status-pill { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
     .status-pending { background: #fff3cd; color: #856404; }
     .status-confirmed { background: #d4edda; color: #155724; }
+    .status-cancelled { background: #f8d7da; color: #721c24; }
     .small-muted { color: var(--muted); font-size: 0.85rem; }
     .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--dark); color: #fff; padding: 11px 18px; border-radius: 12px; z-index: 999; transition: transform 0.25s ease; }
     .toast.show { transform: translateX(-50%) translateY(0); }
-    @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.92) translateY(12px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    @keyframes pulseCart {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.02); border-color: var(--primary); }
-      100% { transform: scale(1); }
-    }
+    @keyframes popIn { 0% { opacity: 0; transform: scale(0.92) translateY(12px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes pulseCart { 0% { transform: scale(1); } 50% { transform: scale(1.02); border-color: var(--primary); } 100% { transform: scale(1); } }
   </style>
 </head>
 <body>
@@ -96,7 +91,7 @@
     <header>
       <div>
         <h1>بطاقة الولاء والمنيو — واجهة الزبون</h1>
-        <p>كل <strong>5 طلبات مؤكدة</strong> بتاخد وجبة مجانية</p>
+        <p>كل <strong>5 طلبات مؤكدة</strong> بتاخد وجبة هدية</p>
       </div>
       <div class="badge" id="headerBadge">غير مسجل دخول</div>
     </header>
@@ -121,7 +116,7 @@
           <div class="loyalty-top">
             <div>
               <h2 id="welcomeName">أهلاً</h2>
-              <p id="remainingText">باقي لك 5 طلبات لتاخد وجبة مجانية</p>
+              <p id="remainingText">باقي لك 5 طلبات لتاخد وجبة هدية</p>
             </div>
             <div style="display:flex; gap:8px; align-items:center;">
               <div class="badge" id="stampCounter">0 / 5 طلبات</div>
@@ -129,7 +124,7 @@
             </div>
           </div>
           <div class="stamps-grid" id="stampsGrid"></div>
-          <div class="reward-ready" id="rewardBanner">مبروك! وصلت لـ 5/5 طلبات مؤكدة — وجبتك الجاية مجانية.</div>
+          <div class="reward-ready" id="rewardBanner">مبروك! وصلت لـ 5/5 — طلبك الجاي هدية من المحل لأنك زبون دائم!</div>
         </div>
 
         <div class="filter-row">
@@ -143,6 +138,9 @@
         <div class="cart-box" id="cartBox">
           <h3>سلة طلبك</h3>
           <ul class="cart-list" id="cartList"></ul>
+          <div class="gift-note" id="cartGiftNote" style="display:none;">
+            هذه المرة هدية من المحل لأنك زبون دائم! (لن تدفع ثمن الطلب)
+          </div>
           <div class="cart-total">
             <span>الإجمالي:</span>
             <span id="cartTotal">0 ل.س</span>
@@ -156,15 +154,21 @@
         <div class="receipt-box" id="receiptBox">
           <div class="receipt-header">
             <h3>وصل طلب — مطعم الشاورما والغربي</h3>
-            <div class="small-muted">أعطي رقم الطلب للكاشير لتثبيته وزيادة نقاطك</div>
-            <div class="order-num-big" id="receiptOrderNum">SHW-0000</div>
+            <div class="small-muted">أعطي رقم الوصل للكاشير لتثبيته</div>
+            <div class="order-num-big" id="receiptOrderNum">-</div>
             <span class="status-pill status-pending" id="receiptStatus">بانتظار تأكيد الكاشير</span>
+          </div>
+          <div class="gift-note" id="receiptGiftNote" style="display:none;">
+            هذه المرة هدية من المحل لأنك زبون دائم!
           </div>
           <div class="receipt-row"><span>الاسم:</span><strong id="receiptName">-</strong></div>
           <div class="receipt-row"><span>رقم الموبايل:</span><strong id="receiptPhone">غير مسجل</strong></div>
           <div class="receipt-row"><span>الوقت:</span><span id="receiptTime">-</span></div>
           <ul class="receipt-items" id="receiptItems"></ul>
-          <div class="receipt-row"><strong>الإجمالي:</strong><strong id="receiptTotal">0 ل.س</strong></div>
+          <div class="receipt-row"><strong>الإجمالي:</strong><span id="receiptTotal">0 ل.س</span></div>
+          <div style="margin-top:12px;text-align:center;" id="cancelOrderWrap" style="display:none;">
+            <button class="btn btn-danger btn-sm" id="cancelOrderBtn">إلغاء الطلب</button>
+          </div>
         </div>
       </div>
     </main>
@@ -186,6 +190,12 @@
       t.classList.add("show");
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
+    }
+
+    function isCustomerGiftEligible() {
+      const state = LoyaltyCore.loadState();
+      const cust = session ? state.customers[session.key] : null;
+      return Boolean(cust && cust.stamps >= LoyaltyCore.TARGET_STAMPS);
     }
 
     document.getElementById("loginBtn").addEventListener("click", async () => {
@@ -264,6 +274,18 @@
       }
     });
 
+    document.getElementById("cancelOrderBtn").addEventListener("click", async () => {
+      if (!session || !lastReceiptCode) return;
+      if (!confirm("هل تريد إلغاء هذا الطلب؟")) return;
+      try {
+        const res = await LoyaltyCore.cancelOrderByCustomer(lastReceiptCode, session.key);
+        showToast(res.message);
+        renderAll();
+      } catch (err) {
+        showToast("تعذر الإلغاء: " + (err.message || ""));
+      }
+    });
+
     function renderMenu() {
       const items = activeFilter === "all"
         ? LoyaltyCore.MENU_ITEMS
@@ -287,9 +309,13 @@
       const list = document.getElementById("cartList");
       const totalEl = document.getElementById("cartTotal");
       const submitBtn = document.getElementById("submitOrderBtn");
+      const giftNote = document.getElementById("cartGiftNote");
+      const isGift = isCustomerGiftEligible();
+
       if (cart.length === 0) {
         list.innerHTML = `<li class="small-muted">السلة فاضية حالياً.</li>`;
         totalEl.textContent = "0 ل.س";
+        giftNote.style.display = "none";
         submitBtn.disabled = true;
         return;
       }
@@ -300,7 +326,14 @@
         total += sub;
         return `<li><span>${m.name}</span><span class="qty-controls"><button class="qty-btn" onclick="changeQty(${m.id},-1)">-</button><strong>${c.qty}</strong><button class="qty-btn" onclick="changeQty(${m.id},1)">+</button><span style="margin-right:8px;color:var(--success);font-weight:700;">${LoyaltyCore.fmtPrice(sub)}</span></span></li>`;
       }).join("");
-      totalEl.textContent = LoyaltyCore.fmtPrice(total);
+
+      if (isGift) {
+        giftNote.style.display = "block";
+        totalEl.innerHTML = `<span class="strike">${LoyaltyCore.fmtPrice(total)}</span> <span style="color:var(--gift);">مجاني (هدية)</span>`;
+      } else {
+        giftNote.style.display = "none";
+        totalEl.textContent = LoyaltyCore.fmtPrice(total);
+      }
       submitBtn.disabled = false;
     }
 
@@ -310,16 +343,34 @@
       const state = LoyaltyCore.loadState();
       const order = state.orders.find(o => o.code === lastReceiptCode);
       if (!order) return box.classList.remove("show");
+
       box.classList.add("show");
+      box.classList.toggle("is-gift", Boolean(order.isGift));
       document.getElementById("receiptOrderNum").textContent = order.code;
       document.getElementById("receiptName").textContent = order.customerName;
       document.getElementById("receiptPhone").textContent = order.customerPhone || "غير مسجل";
       document.getElementById("receiptTime").textContent = order.time;
-      document.getElementById("receiptTotal").textContent = LoyaltyCore.fmtPrice(order.total);
+      document.getElementById("receiptGiftNote").style.display = order.isGift ? "block" : "none";
+
+      document.getElementById("receiptTotal").innerHTML = order.isGift
+        ? `<span class="strike">${LoyaltyCore.fmtPrice(order.total)}</span> <strong style="color:var(--gift);">مجاني (هدية)</strong>`
+        : `<strong>${LoyaltyCore.fmtPrice(order.total)}</strong>`;
+
       document.getElementById("receiptItems").innerHTML = order.items.map(i => `<li><span>${i.name} × ${i.qty}</span><span>${LoyaltyCore.fmtPrice(i.subtotal)}</span></li>`).join("");
+
       const st = document.getElementById("receiptStatus");
-      st.textContent = order.status === "confirmed" ? "تم تثبيت الطلب وإضافة النقطة ✓" : "بانتظار تأكيد الكاشير";
-      st.className = "status-pill " + (order.status === "confirmed" ? "status-confirmed" : "status-pending");
+      if (order.status === "confirmed") {
+        st.textContent = order.isGift ? "تم تثبيت طلب الهدية ✓" : "تم تثبيت الطلب وإضافة النقطة ✓";
+        st.className = "status-pill status-confirmed";
+      } else if (order.status === "cancelled") {
+        st.textContent = "تم إلغاء الطلب ✕";
+        st.className = "status-pill status-cancelled";
+      } else {
+        st.textContent = "بانتظار تأكيد الكاشير";
+        st.className = "status-pill status-pending";
+      }
+
+      document.getElementById("cancelOrderWrap").style.display = order.status === "pending" ? "block" : "none";
     }
 
     function renderAll() {
@@ -337,8 +388,8 @@
         const rem = LoyaltyCore.TARGET_STAMPS - cust.stamps;
         document.getElementById("stampCounter").textContent = `${cust.stamps} / ${LoyaltyCore.TARGET_STAMPS} طلبات`;
         document.getElementById("remainingText").textContent = rem > 0
-          ? `عندك ${cust.stamps} طلبات — باقي لك ${rem} طلبات للوجبة المجانية`
-          : "مبروك! وصلت لـ 5/5 طلبات ووجبتك المجانية جاهزة";
+          ? `عندك ${cust.stamps} طلبات — باقي لك ${rem} طلبات للوجبة الهدية`
+          : "مبروك! وصلت لـ 5/5 — طلبك القادم هدية من المحل";
         const grid = document.getElementById("stampsGrid");
         grid.innerHTML = "";
         for (let i = 1; i <= LoyaltyCore.TARGET_STAMPS; i++) {
